@@ -451,6 +451,9 @@ public partial class HudController : Control
         _statusLabel.Visible = true;
     }
 
+    /// <summary>Mensaje breve no bloqueante (usado por desafíos, interruptores y eventos de nivel).</summary>
+    public void ShowMessage(string message, float durationSeconds = 2.0f) => ShowToast(message, durationSeconds);
+
     private void ShowToast(string message, float durationSeconds)
     {
         if (_statusLabel == null || _levelController?.IsLevelComplete == true)

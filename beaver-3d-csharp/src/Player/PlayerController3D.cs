@@ -1,5 +1,6 @@
 #nullable enable
 
+using System.Collections.Generic;
 using Beaver3D.Core;
 using Beaver3D.Data;
 using Godot;
@@ -86,6 +87,32 @@ public partial class PlayerController3D : CharacterBody3D
     private float _pendingBounceVelocity;
     private bool _controlEnabled = true;
     private CharacterDefinition? _activeCharacter;
+    private readonly Dictionary<ulong, float> _surfaceGrips = new();
+    private Vector3 _externalAcceleration;
+
+    /// <summary>Agarre del suelo actual (1 = normal, &lt;1 = resbaladizo). Usa el valor más bajo de las zonas activas.</summary>
+    public float SurfaceGrip
+    {
+        get
+        {
+            float grip = 1f;
+            foreach (float g in _surfaceGrips.Values)
+            {
+                grip = Mathf.Min(grip, g);
+            }
+
+            return grip;
+        }
+    }
+
+    public void RegisterSurfaceGrip(Node source, float grip)
+        => _surfaceGrips[source.GetInstanceId()] = Mathf.Clamp(grip, 0.05f, 1f);
+
+    public void UnregisterSurfaceGrip(Node source)
+        => _surfaceGrips.Remove(source.GetInstanceId());
+
+    /// <summary>Aceleración externa acumulada (corrientes de viento, etc.). Se consume en el siguiente paso de física.</summary>
+    public void AddExternalAcceleration(Vector3 acceleration) => _externalAcceleration += acceleration;
 
     public bool IsDashing => _dashTimer > 0f;
     public Vector3 FacingDirection => _facingDirection;
@@ -195,6 +222,12 @@ public partial class PlayerController3D : CharacterBody3D
             ApplyHorizontalMovement(ref velocity, moveDirection, effectiveMoveSpeed, dt);
             ApplyJumpAndGravity(ref velocity, dt);
 
+            if (_externalAcceleration != Vector3.Zero)
+            {
+                velocity += _externalAcceleration * dt;
+                velocity.Y = Mathf.Min(velocity.Y, 20f);
+            }
+
             if (moveDirection.LengthSquared() > 0.001f)
             {
                 RotateVisualToward(_facingDirection, dt);
@@ -202,6 +235,7 @@ public partial class PlayerController3D : CharacterBody3D
         }
 
         float preSlideVelY = velocity.Y;
+        _externalAcceleration = Vector3.Zero;
         Velocity = velocity;
         MoveAndSlide();
 
@@ -429,6 +463,17 @@ public partial class PlayerController3D : CharacterBody3D
         bool grounded = IsOnFloor();
         float accel = grounded ? GroundAcceleration : AirAcceleration;
         float friction = grounded ? GroundFriction : AirFriction;
+
+        if (grounded)
+        {
+            float grip = SurfaceGrip;
+            if (grip < 0.999f)
+            {
+                accel *= Mathf.Lerp(0.25f, 1f, grip);
+                friction *= grip * 0.45f;
+                targetMoveSpeed *= 1.0f + (1f - grip) * 0.15f;
+            }
+        }
 
         Vector3 currentHorizontal = new(velocity.X, 0f, velocity.Z);
         Vector3 targetHorizontal = moveDirection * targetMoveSpeed;

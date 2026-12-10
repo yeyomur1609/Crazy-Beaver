@@ -89,6 +89,10 @@ public partial class PlayerVisualAnimator3D : Node3D
 
         CacheBodyMeshes();
         BuildPowerEquipmentVisuals();
+        if (IsInstanceValid(_rig) && _rig != null)
+        {
+            ApplyPlayerRenderLayer(_rig);
+        }
 
         if (_controller != null)
         {
@@ -189,6 +193,26 @@ public partial class PlayerVisualAnimator3D : Node3D
         if (IsInstanceValid(_animationPlayer) && _animationPlayer != null)
         {
             _animationPlayer.AnimationFinished -= OnAnimationFinished;
+        }
+    }
+
+    /// <summary>
+    /// Mueve las mallas del personaje a la capa de render 2 para que la sombra blob (Decal, cull_mask = 1)
+    /// solo se proyecte sobre el escenario y nunca sobre el propio personaje.
+    /// </summary>
+    private static void ApplyPlayerRenderLayer(Node root)
+    {
+        foreach (Node child in root.GetChildren())
+        {
+            if (child is VisualInstance3D visual)
+            {
+                visual.Layers = 2u;
+            }
+
+            if (child.GetChildCount() > 0)
+            {
+                ApplyPlayerRenderLayer(child);
+            }
         }
     }
 
