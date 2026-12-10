@@ -10,6 +10,9 @@
 radius = 0.4
 height = 1.2
 
+[sub_resource type="SphereShape3D" id="SphereShape_cam"]
+radius = 0.25
+
 [node name="BeaverPlayer3D" type="CharacterBody3D"]
 collision_layer = 2
 collision_mask = 1
@@ -35,17 +38,24 @@ script = ExtResource("3_animator")
 
 [node name="CameraRig3D" type="Node3D" parent="."]
 script = ExtResource("2_camera")
+Target = NodePath("..")
 TargetOffset = Vector3(0, 1.35, 0)
-FollowSmoothSpeed = 10.0
+FollowSmoothSpeed = 12.0
+MinPitchDegrees = -62.0
+MaxPitchDegrees = 10.0
 InitialPitchDegrees = -20.0
 DefaultDistance = 6.0
 CollisionMargin = 0.25
+RecoverySmoothSpeed = 8.0
 CollisionMask = 1
 CaptureMouseOnReady = true
 AllowCursorToggle = true
 SnapOnPlayerRespawn = true
+SpringArm = NodePath("SpringArm3D")
+Camera = NodePath("SpringArm3D/Camera3D")
 
 [node name="SpringArm3D" type="SpringArm3D" parent="CameraRig3D"]
+shape = SubResource("SphereShape_cam")
 spring_length = 6.0
 margin = 0.25
 collision_mask = 1

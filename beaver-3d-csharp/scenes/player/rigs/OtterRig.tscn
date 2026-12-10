@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://src/Player/CharacterRig3D.cs" id="1_rig"]
 [ext_resource type="Shader" path="res://assets/shaders/common/spirit_energy.gdshader" id="2_aura"]
@@ -14,13 +14,29 @@ size = Vector3(0.28, 0.14, 0.22)
 radius = 0.11
 height = 0.68
 
+[sub_resource type="SphereMesh" id="SphereMesh_ear"]
+radius = 0.065
+height = 0.13
+
+[sub_resource type="SphereMesh" id="SphereMesh_eye"]
+radius = 0.045
+height = 0.1
+
 [sub_resource type="StandardMaterial3D" id="Mat_otter"]
-albedo_color = Color(0.26, 0.52, 0.68, 1)
-roughness = 0.55
+albedo_color = Color(0.24, 0.52, 0.7, 1)
+roughness = 0.48
 
 [sub_resource type="StandardMaterial3D" id="Mat_belly"]
-albedo_color = Color(0.84, 0.9, 0.94, 1)
+albedo_color = Color(0.86, 0.92, 0.96, 1)
 roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="Mat_dark"]
+albedo_color = Color(0.08, 0.12, 0.18, 1)
+roughness = 0.22
+
+[sub_resource type="StandardMaterial3D" id="Mat_scarf"]
+albedo_color = Color(0.18, 0.85, 0.92, 1)
+roughness = 0.4
 
 [sub_resource type="SphereMesh" id="SphereMesh_aura"]
 radius = 0.68
@@ -28,12 +44,12 @@ height = 1.55
 
 [sub_resource type="ShaderMaterial" id="Mat_aura"]
 shader = ExtResource("2_aura")
-shader_parameter/opacity = 0.3
+shader_parameter/opacity = 0.32
 
 [node name="OtterRig" type="Node3D"]
 script = ExtResource("1_rig")
 MuzzleSocket = NodePath("MuzzleSocket")
-AuraMesh = NodePath("SpiritAura")
+AuraMesh = NodePath("BodyPivot/SpiritAura")
 BodyPivot = NodePath("BodyPivot")
 
 [node name="BodyPivot" type="Node3D" parent="."]
@@ -48,17 +64,43 @@ position = Vector3(0, 0.8, -0.34)
 mesh = SubResource("BoxMesh_snout")
 material_override = SubResource("Mat_belly")
 
+[node name="Nose" type="MeshInstance3D" parent="BodyPivot"]
+position = Vector3(0, 0.86, -0.45)
+scale = Vector3(1.0, 0.7, 0.7)
+mesh = SubResource("SphereMesh_eye")
+material_override = SubResource("Mat_dark")
+
+[node name="LeftEar" type="MeshInstance3D" parent="BodyPivot"]
+position = Vector3(-0.24, 0.99, 0.02)
+mesh = SubResource("SphereMesh_ear")
+material_override = SubResource("Mat_otter")
+
+[node name="RightEar" type="MeshInstance3D" parent="BodyPivot"]
+position = Vector3(0.24, 0.99, 0.02)
+mesh = SubResource("SphereMesh_ear")
+material_override = SubResource("Mat_otter")
+
+[node name="LeftEye" type="MeshInstance3D" parent="BodyPivot"]
+position = Vector3(-0.12, 0.93, -0.3)
+mesh = SubResource("SphereMesh_eye")
+material_override = SubResource("Mat_dark")
+
+[node name="RightEye" type="MeshInstance3D" parent="BodyPivot"]
+position = Vector3(0.12, 0.93, -0.3)
+mesh = SubResource("SphereMesh_eye")
+material_override = SubResource("Mat_dark")
+
 [node name="Tail" type="MeshInstance3D" parent="BodyPivot"]
 position = Vector3(0, 0.32, 0.44)
 rotation_degrees = Vector3(68, 0, 0)
 mesh = SubResource("CapsuleMesh_tail")
-material_override = SubResource("Mat_otter")
+material_override = SubResource("Mat_scarf")
 
-[node name="MuzzleSocket" type="Marker3D" parent="."]
-position = Vector3(0, 0.72, -0.66)
-
-[node name="SpiritAura" type="MeshInstance3D" parent="."]
+[node name="SpiritAura" type="MeshInstance3D" parent="BodyPivot"]
 position = Vector3(0, 0.58, 0)
 visible = false
 mesh = SubResource("SphereMesh_aura")
 material_override = SubResource("Mat_aura")
+
+[node name="MuzzleSocket" type="Marker3D" parent="."]
+position = Vector3(0, 0.72, -0.66)

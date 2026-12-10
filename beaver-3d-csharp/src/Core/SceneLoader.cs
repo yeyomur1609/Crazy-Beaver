@@ -66,25 +66,33 @@ public partial class SceneLoader : Node
 
     public void LoadUiScene(string scenePath)
     {
-        if (_isTransitioning)
+        if (_isTransitioning || string.IsNullOrWhiteSpace(scenePath))
         {
             return;
         }
 
-        GameApp.Instance?.SetPlayTimeTracking(false);
         PendingLevel = null;
+        PendingScenePath = string.Empty;
+        GameApp.Instance?.SetPlayTimeTracking(false);
         _ = RunSimpleTransitionAsync(scenePath, CursorMode.UiVisible);
     }
 
     public void LoadLevel(LevelDefinition level)
     {
-        if (_isTransitioning || level == null || string.IsNullOrWhiteSpace(level.ScenePath))
+        if (_isTransitioning)
         {
+            return;
+        }
+
+        if (level == null || string.IsNullOrWhiteSpace(level.ScenePath))
+        {
+            RecoverToTitle("LevelDefinition inválido o sin ScenePath.");
             return;
         }
 
         PendingLevel = level;
         PendingScenePath = level.ScenePath;
+        _targetCursorMode = CursorMode.GameplayCaptured;
         _ = RunLoadingScreenTransitionAsync();
     }
 
@@ -95,7 +103,7 @@ public partial class SceneLoader : Node
             return;
         }
 
-        PendingLevel = null;
+        PendingLevel = GameApp.Instance?.Catalog.GetLevelByScenePath(scenePath);
         PendingScenePath = scenePath;
         _targetCursorMode = targetCursor;
         _ = RunLoadingScreenTransitionAsync(useExplicitCursor: true);
@@ -119,6 +127,7 @@ public partial class SceneLoader : Node
         PendingScenePath = string.Empty;
         _isTransitioning = false;
         GetTree().Paused = false;
+        GameApp.Instance?.SetPlayTimeTracking(false);
         SetCursorMode(CursorMode.UiVisible);
 
         if (ResourceLoader.Exists(TitleScenePath))
@@ -200,7 +209,6 @@ public partial class SceneLoader : Node
 
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await FadeTo(0f, 0.16f);
-        // LoadingScreenController llamará CompleteThreadedLoad() al terminar la carga asíncrona.
     }
 
     private async System.Threading.Tasks.Task FinishThreadedTransitionAsync(PackedScene loadedScene)
@@ -217,9 +225,9 @@ public partial class SceneLoader : Node
 
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         SetCursorMode(_targetCursorMode);
-        GameApp.Instance?.SetPlayTimeTracking(_targetCursorMode == CursorMode.GameplayCaptured);
         await FadeTo(0f, 0.24f);
 
+        GameApp.Instance?.SetPlayTimeTracking(_targetCursorMode == CursorMode.GameplayCaptured);
         _fadeRect.MouseFilter = Control.MouseFilterEnum.Ignore;
         _isTransitioning = false;
     }
@@ -236,6 +244,7 @@ public partial class SceneLoader : Node
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         SetCursorMode(cursorMode);
         await FadeTo(0f, 0.22f);
+        GameApp.Instance?.SetPlayTimeTracking(cursorMode == CursorMode.GameplayCaptured);
         _fadeRect.MouseFilter = Control.MouseFilterEnum.Ignore;
         _isTransitioning = false;
     }

@@ -77,9 +77,15 @@ size = Vector3(12, 1, 12)
 material = SubResource("Mat_ice")
 
 [node name="Summit" type="CSGBox3D" parent="Geometry"]
-position = Vector3(0, 3.5, -68)
+position = Vector3(0, 3.5, -67)
 use_collision = true
-size = Vector3(12, 1, 18)
+size = Vector3(12, 1, 20)
+material = SubResource("Mat_ice")
+
+[node name="GoalStep" type="CSGBox3D" parent="Geometry"]
+position = Vector3(0, 4.7, -70.8)
+use_collision = true
+size = Vector3(3.5, 1.4, 3.0)
 material = SubResource("Mat_ice")
 
 [node name="Scenery" type="Node3D" parent="."]
@@ -99,7 +105,7 @@ position = Vector3(-5.2, 4.0, -72)
 [node name="Gameplay" type="Node3D" parent="."]
 
 [node name="QuestionFrost" parent="Gameplay" instance=ExtResource("5_qblock")]
-position = Vector3(0, 2.8, -4)
+position = Vector3(0, 2.3, -4)
 RewardScene = ExtResource("6_frost")
 
 [node name="LogImpulseClimb" parent="Gameplay" instance=ExtResource("9_log")]
@@ -117,6 +123,7 @@ DestinationMarkerPath = NodePath("../RiftGlacierCaveReturn/Arrival")
 
 [node name="RiftGlacierCaveReturn" parent="Gameplay" instance=ExtResource("14_rift")]
 position = Vector3(32, 3.5, -34)
+rotation_degrees = Vector3(0, 180, 0)
 DestinationMarkerPath = NodePath("../RiftGlacierEntry/Arrival")
 
 [node name="StarMedal1" parent="Gameplay" instance=ExtResource("8_star")]
@@ -131,14 +138,20 @@ position = Vector3(0, 3.2, -41.5)
 Mode = 1
 
 [node name="LogFall2" parent="Gameplay" instance=ExtResource("9_log")]
-position = Vector3(-2.5, 3.4, -46.5)
+position = Vector3(-1.2, 3.3, -46.5)
 Mode = 1
 
 [node name="LogMoveSummit" parent="Gameplay" instance=ExtResource("9_log")]
-position = Vector3(-2.5, 3.5, -52.5)
+position = Vector3(-2.0, 3.5, -52.0)
 Mode = 0
-MoveOffset = Vector3(5, 0, 0)
+MoveOffset = Vector3(4, 0, 0)
 MoveSpeed = 3.2
+
+[node name="CoinGuide1" parent="Gameplay" instance=ExtResource("7_coin")]
+position = Vector3(0, 4.6, -49)
+
+[node name="CoinGuide2" parent="Gameplay" instance=ExtResource("7_coin")]
+position = Vector3(0, 4.8, -55)
 
 [node name="ShellSummit" parent="Gameplay" instance=ExtResource("11_shell")]
 position = Vector3(0, 4.0, -64)

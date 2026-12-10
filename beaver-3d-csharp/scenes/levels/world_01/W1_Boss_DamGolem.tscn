@@ -41,7 +41,7 @@ shader = ExtResource("14_bark")
 shader = ExtResource("15_river")
 
 [sub_resource type="BoxShape3D" id="BoxShape_entry"]
-size = Vector3(12, 4, 2)
+size = Vector3(22, 8, 3)
 
 [sub_resource type="BoxShape3D" id="BoxShape_gate"]
 size = Vector3(8, 4, 0.8)
@@ -84,6 +84,36 @@ use_collision = true
 size = Vector3(24, 1, 24)
 material = SubResource("Mat_grass")
 
+[node name="RailNorth" type="CSGBox3D" parent="Geometry"]
+position = Vector3(0, 0.75, -40.4)
+use_collision = true
+size = Vector3(25.6, 1.5, 0.8)
+material = SubResource("Mat_bark")
+
+[node name="RailWest" type="CSGBox3D" parent="Geometry"]
+position = Vector3(-12.4, 0.75, -28)
+use_collision = true
+size = Vector3(0.8, 1.5, 24)
+material = SubResource("Mat_bark")
+
+[node name="RailEast" type="CSGBox3D" parent="Geometry"]
+position = Vector3(12.4, 0.75, -28)
+use_collision = true
+size = Vector3(0.8, 1.5, 24)
+material = SubResource("Mat_bark")
+
+[node name="RailSouthW" type="CSGBox3D" parent="Geometry"]
+position = Vector3(-8.4, 0.75, -15.6)
+use_collision = true
+size = Vector3(8.8, 1.5, 0.8)
+material = SubResource("Mat_bark")
+
+[node name="RailSouthE" type="CSGBox3D" parent="Geometry"]
+position = Vector3(8.4, 0.75, -15.6)
+use_collision = true
+size = Vector3(8.8, 1.5, 0.8)
+material = SubResource("Mat_bark")
+
 [node name="CornerPillarNW" type="CSGBox3D" parent="Geometry"]
 position = Vector3(-9, 1.0, -37)
 use_collision = true
@@ -118,7 +148,7 @@ position = Vector3(11, 0, -39)
 [node name="ApproachObjects" type="Node3D" parent="."]
 
 [node name="QuestionIronBark" parent="ApproachObjects" instance=ExtResource("8_qblock")]
-position = Vector3(0, 2.8, -5)
+position = Vector3(0, 2.3, -5)
 RewardScene = ExtResource("9_ironbark")
 
 [node name="Coin1" parent="ApproachObjects" instance=ExtResource("11_coin")]
@@ -128,7 +158,7 @@ position = Vector3(-1.5, 0.9, -9)
 position = Vector3(1.5, 0.9, -9)
 
 [node name="StarMedal0" parent="ApproachObjects" instance=ExtResource("10_star")]
-position = Vector3(0, 4.6, -5)
+position = Vector3(0, 3.7, -5)
 MedalIndex = 0
 
 [node name="StarMedal1" parent="ApproachObjects" instance=ExtResource("10_star")]
@@ -152,7 +182,7 @@ ArenaCameraDistance = 14.0
 position = Vector3(0, 0, -32)
 
 [node name="EntryTrigger" type="Area3D" parent="BossArena"]
-position = Vector3(0, 1.5, -18)
+position = Vector3(0, 2, -20)
 collision_layer = 8
 collision_mask = 2
 

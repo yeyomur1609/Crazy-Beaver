@@ -7,14 +7,15 @@ using Godot;
 namespace Beaver3D.World;
 
 /// <summary>
-/// Portal de teletransporte dentro de un nivel. Usa SceneLoader.PlayTeleportFade
-/// para evitar fugas en /root y bloquea el control del jugador mientras se ejecuta el fade.
+/// Portal de teletransporte dentro de un nivel. Orienta jugador y cámara al marcador de destino
+/// y aplica enfriamiento post-llegada para evitar rebotes accidentales.
 /// </summary>
 #if GODOT4_1_OR_GREATER
 [GlobalClass]
 #endif
 public partial class RiftGate3D : Area3D
 {
+    private const float PostArrivalCooldownSeconds = 0.6f;
     private static readonly StringName InteractAction = "interact";
 
     [Export] public NodePath DestinationMarkerPath { get; set; } = new();
@@ -23,6 +24,7 @@ public partial class RiftGate3D : Area3D
 
     private PlayerController3D? _nearbyPlayer;
     private bool _isTransitioning;
+    private float _cooldownTimer;
 
     public override void _Ready()
     {
@@ -31,6 +33,7 @@ public partial class RiftGate3D : Area3D
         PromptLabel ??= GetNodeOrNull<Label3D>("PromptLabel");
         if (PromptLabel != null)
         {
+            PromptLabel.Text = "[E] ATRAVESAR";
             PromptLabel.Visible = false;
         }
 
@@ -38,9 +41,18 @@ public partial class RiftGate3D : Area3D
         BodyExited += OnBodyExited;
     }
 
+    public override void _Process(double delta)
+    {
+        if (_cooldownTimer > 0f)
+        {
+            _cooldownTimer = Mathf.Max(0f, _cooldownTimer - (float)delta);
+        }
+    }
+
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (_isTransitioning || _nearbyPlayer == null || !@event.IsActionPressed(InteractAction) || !CanUsePortal())
+        if (_isTransitioning || _cooldownTimer > 0f || _nearbyPlayer == null
+            || !@event.IsActionPressed(InteractAction) || !CanUsePortal())
         {
             return;
         }
@@ -93,7 +105,19 @@ public partial class RiftGate3D : Area3D
         }
 
         _isTransitioning = true;
+        _cooldownTimer = PostArrivalCooldownSeconds;
         player.SetControlEnabled(false);
+
+        Vector3 destPos = destination.GlobalPosition;
+        Vector3 arrivalForward = destination.GlobalTransform.Basis.Z;
+        arrivalForward.Y = 0f;
+        if (arrivalForward.LengthSquared() < 0.001f)
+        {
+            arrivalForward = Vector3.Back;
+        }
+
+        arrivalForward = arrivalForward.Normalized();
+        float arrivalYaw = Mathf.Atan2(-arrivalForward.X, -arrivalForward.Z);
 
         if (SceneLoader.Instance != null)
         {
@@ -101,18 +125,19 @@ public partial class RiftGate3D : Area3D
             {
                 if (IsInstanceValid(player) && IsInstanceValid(destination))
                 {
-                    player.OnRespawned(destination.GlobalPosition);
-                    player.CameraRig?.SnapToPosition(destination.GlobalPosition);
+                    player.OnRespawned(destPos, arrivalForward);
+                    player.CameraRig?.SnapToPosition(destPos, arrivalYaw);
                     player.SetControlEnabled(true);
                 }
 
                 _isTransitioning = false;
+                _cooldownTimer = PostArrivalCooldownSeconds;
             }, FadeDuration);
         }
         else
         {
-            player.OnRespawned(destination.GlobalPosition);
-            player.CameraRig?.SnapToPosition(destination.GlobalPosition);
+            player.OnRespawned(destPos, arrivalForward);
+            player.CameraRig?.SnapToPosition(destPos, arrivalYaw);
             player.SetControlEnabled(true);
             _isTransitioning = false;
         }

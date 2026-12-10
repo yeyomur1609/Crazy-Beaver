@@ -13,6 +13,8 @@ size = Vector3(1.1, 1.0, 1.1)
 shader = ExtResource("2_metal")
 shader_parameter/metal_dark = Color(0.45, 0.2, 0.1, 1)
 shader_parameter/metal_warm = Color(0.72, 0.34, 0.16, 1)
+shader_parameter/metallic = 0.06
+shader_parameter/roughness = 0.85
 
 [node name="BrickBlock3D" type="StaticBody3D"]
 collision_layer = 1

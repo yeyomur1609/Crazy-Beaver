@@ -97,6 +97,12 @@ use_collision = true
 size = Vector3(3.2, 1.2, 3.2)
 material = SubResource("Mat_grass")
 
+[node name="GoalStep" type="CSGBox3D" parent="Geometry"]
+position = Vector3(0, 0.7, -67.2)
+use_collision = true
+size = Vector3(3.5, 1.4, 3.0)
+material = SubResource("Mat_grass")
+
 [node name="ForestRiver" type="CSGBox3D" parent="Geometry"]
 position = Vector3(0, -2.0, -40)
 size = Vector3(110, 0.2, 110)
@@ -125,24 +131,27 @@ position = Vector3(5.2, 0, -70)
 [node name="Gameplay" type="Node3D" parent="."]
 
 [node name="QuestionPowerUp" parent="Gameplay" instance=ExtResource("5_qblock")]
-position = Vector3(0, 2.8, -4)
+position = Vector3(0, 2.3, -4)
 RewardScene = ExtResource("6_ironbark")
 
 [node name="QuestionCoins" parent="Gameplay" instance=ExtResource("5_qblock")]
-position = Vector3(-1.4, 2.8, -4)
+position = Vector3(-1.4, 2.3, -4)
 MaxUses = 3
 
 [node name="BrickA" parent="Gameplay" instance=ExtResource("9_brick")]
-position = Vector3(1.4, 2.8, -4)
+position = Vector3(1.4, 2.3, -4)
 
 [node name="BrickB" parent="Gameplay" instance=ExtResource("9_brick")]
-position = Vector3(0, 2.8, -32)
+position = Vector3(0, 2.3, -32)
 
 [node name="BrickC" parent="Gameplay" instance=ExtResource("9_brick")]
-position = Vector3(1.15, 2.8, -32)
+position = Vector3(1.15, 2.3, -32)
 
 [node name="DashBreakable1" parent="Gameplay" instance=ExtResource("11_dashbreak")]
-position = Vector3(-3.5, 1.2, -14.2)
+position = Vector3(-3.8, 1.2, -14.2)
+
+[node name="DashBreakable2" parent="Gameplay" instance=ExtResource("11_dashbreak")]
+position = Vector3(-2.6, 1.2, -14.2)
 
 [node name="StarMedal0" parent="Gameplay" instance=ExtResource("8_star")]
 position = Vector3(-3.5, 2.5, -16)

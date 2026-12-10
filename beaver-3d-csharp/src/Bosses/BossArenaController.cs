@@ -8,8 +8,8 @@ using Godot;
 namespace Beaver3D.Bosses;
 
 /// <summary>
-/// Controla la arena de Boss Fight: bloquea la entrada, encuadra cámara, vincula HUD del jefe,
-/// suelta el GoalFlag3D de victoria al derrotarlo y resetea el encuentro limpio si el jugador muere.
+/// Controla la arena de Boss Fight: bloquea la entrada sin atrapar al jugador, encuadra cámara
+/// con jefe + jugador, vincula HUD del jefe y suelta el GoalFlag3D de victoria al derrotarlo.
 /// </summary>
 #if GODOT4_1_OR_GREATER
 [GlobalClass]
@@ -63,6 +63,24 @@ public partial class BossArenaController : Node3D
         }
     }
 
+    public override void _PhysicsProcess(double delta)
+    {
+        if (_encounterActive || _encounterCleared)
+        {
+            return;
+        }
+
+        // Prevent horizontal dash/jump bypass past the EntryTrigger volume.
+        if (IsInstanceValid(ArenaGate) && ArenaGate != null
+            && GetTree().GetFirstNodeInGroup("player") is PlayerController3D player)
+        {
+            if (player.GlobalPosition.Z <= ArenaGate.GlobalPosition.Z - 2.2f)
+            {
+                BeginEncounter(player);
+            }
+        }
+    }
+
     public void ResetEncounter()
     {
         if (_encounterCleared)
@@ -91,6 +109,16 @@ public partial class BossArenaController : Node3D
             return;
         }
 
+        BeginEncounter(player);
+    }
+
+    private void BeginEncounter(PlayerController3D player)
+    {
+        if (_encounterActive || _encounterCleared)
+        {
+            return;
+        }
+
         _encounterActive = true;
         EntryTrigger?.SetDeferred(Area3D.PropertyName.Monitoring, false);
         SetGateClosed(true);
@@ -98,7 +126,7 @@ public partial class BossArenaController : Node3D
         Vector3 pivot = IsInstanceValid(CameraPivot) && CameraPivot != null
             ? CameraPivot.GlobalPosition
             : GlobalPosition + new Vector3(0f, 2.2f, 0f);
-        player.CameraRig?.SetArenaOverride(pivot, ArenaCameraDistance, -28f);
+        player.CameraRig?.SetArenaOverride(pivot, ArenaCameraDistance, -28f, Boss);
 
         Boss?.StartEncounter(player);
     }

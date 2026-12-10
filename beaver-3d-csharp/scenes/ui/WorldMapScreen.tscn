@@ -51,7 +51,7 @@ theme_override_constants/margin_bottom = 20
 
 [node name="MainVBox" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 12
 
 [node name="HeaderPanel" type="PanelContainer" parent="Margin/MainVBox"]
 layout_mode = 2
@@ -68,27 +68,36 @@ theme_override_constants/margin_bottom = 10
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="HeaderStatsLabel" type="Label" parent="Margin/MainVBox/HeaderPanel/HeaderMargin/HeaderRow"]
+[node name="StatsVBox" type="VBoxContainer" parent="Margin/MainVBox/HeaderPanel/HeaderMargin/HeaderRow"]
 layout_mode = 2
 size_flags_horizontal = 3
+
+[node name="HeaderStatsLabel" type="Label" parent="Margin/MainVBox/HeaderPanel/HeaderMargin/HeaderRow/StatsVBox"]
+layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.9, 0.45, 1)
 theme_override_font_sizes/font_size = 18
 text = "Ranura 1"
 
+[node name="SaveFeedbackLabel" type="Label" parent="Margin/MainVBox/HeaderPanel/HeaderMargin/HeaderRow/StatsVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.58, 0.96, 0.62, 1)
+theme_override_font_sizes/font_size = 13
+text = ""
+
 [node name="SaveButton" type="Button" parent="Margin/MainVBox/HeaderPanel/HeaderMargin/HeaderRow"]
-custom_minimum_size = Vector2(115, 38)
+custom_minimum_size = Vector2(115, 40)
 layout_mode = 2
 text = "Guardar"
 
 [node name="RewardsButton" type="Button" parent="Margin/MainVBox/HeaderPanel/HeaderMargin/HeaderRow"]
-custom_minimum_size = Vector2(145, 38)
+custom_minimum_size = Vector2(145, 40)
 layout_mode = 2
 text = "Recompensas"
 
 [node name="BackTitleButton" type="Button" parent="Margin/MainVBox/HeaderPanel/HeaderMargin/HeaderRow"]
-custom_minimum_size = Vector2(145, 38)
+custom_minimum_size = Vector2(145, 40)
 layout_mode = 2
-text = "Título"
+text = "← Título [Esc]"
 
 [node name="WorldTabsContainer" type="HBoxContainer" parent="Margin/MainVBox"]
 layout_mode = 2
@@ -146,19 +155,10 @@ theme_override_constants/margin_bottom = 10
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="CharHeaderRow" type="HBoxContainer" parent="Margin/MainVBox/CharactersPanel/CharMargin/CharVBox"]
+[node name="Label" type="Label" parent="Margin/MainVBox/CharactersPanel/CharMargin/CharVBox"]
 layout_mode = 2
-
-[node name="Label" type="Label" parent="Margin/MainVBox/CharactersPanel/CharMargin/CharVBox/CharHeaderRow"]
-layout_mode = 2
-size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.88, 0.45, 1)
 text = "PERSONAJE JUGABLE"
-
-[node name="SaveFeedbackLabel" type="Label" parent="Margin/MainVBox/CharactersPanel/CharMargin/CharVBox/CharHeaderRow"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.55, 0.95, 0.6, 1)
-text = ""
 
 [node name="CharactersContainer" type="HBoxContainer" parent="Margin/MainVBox/CharactersPanel/CharMargin/CharVBox"]
 layout_mode = 2

@@ -1,20 +1,36 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://src/PowerUps/PowerUpPickup3D.cs" id="1_pickup"]
 [ext_resource type="Resource" path="res://resources/powerups/FrostTail.tres" id="2_power"]
 [ext_resource type="Shader" path="res://assets/shaders/common/spirit_energy.gdshader" id="3_energy"]
 
 [sub_resource type="SphereShape3D" id="SphereShape_power"]
-radius = 0.5
+radius = 0.55
 
-[sub_resource type="SphereMesh" id="SphereMesh_power"]
-radius = 0.34
-height = 0.68
+[sub_resource type="PrismMesh" id="PrismMesh_crystal"]
+size = Vector3(0.36, 0.38, 0.36)
+
+[sub_resource type="TorusMesh" id="TorusMesh_frost_ring"]
+inner_radius = 0.3
+outer_radius = 0.37
+ring_segments = 14
+
+[sub_resource type="StandardMaterial3D" id="Mat_frost_core"]
+albedo_color = Color(0.12, 0.56, 0.94, 1)
+metallic = 0.3
+roughness = 0.16
+emission_enabled = true
+emission = Color(0.18, 0.72, 1, 1)
+emission_energy_multiplier = 1.4
+
+[sub_resource type="SphereMesh" id="SphereMesh_halo"]
+radius = 0.44
+height = 0.88
 
 [sub_resource type="ShaderMaterial" id="Mat_frost"]
 shader = ExtResource("3_energy")
 shader_parameter/energy_color = Color(0.35, 0.88, 1, 1)
-shader_parameter/opacity = 0.88
+shader_parameter/opacity = 0.65
 
 [node name="PowerUpPickup_FrostTail" type="Area3D"]
 collision_layer = 8
@@ -29,6 +45,21 @@ shape = SubResource("SphereShape_power")
 
 [node name="Visual" type="Node3D" parent="."]
 
-[node name="Core" type="MeshInstance3D" parent="Visual"]
-mesh = SubResource("SphereMesh_power")
+[node name="CrystalTop" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.14, 0)
+mesh = SubResource("PrismMesh_crystal")
+material_override = SubResource("Mat_frost_core")
+
+[node name="CrystalBottom" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, -0.14, 0)
+rotation_degrees = Vector3(0, 0, 180)
+mesh = SubResource("PrismMesh_crystal")
+material_override = SubResource("Mat_frost_core")
+
+[node name="FrostRing" type="MeshInstance3D" parent="Visual"]
+mesh = SubResource("TorusMesh_frost_ring")
+material_override = SubResource("Mat_frost_core")
+
+[node name="Halo" type="MeshInstance3D" parent="Visual"]
+mesh = SubResource("SphereMesh_halo")
 material_override = SubResource("Mat_frost")

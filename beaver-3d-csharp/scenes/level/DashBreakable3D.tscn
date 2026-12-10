@@ -26,9 +26,11 @@ outer_radius = 0.52
 ring_segments = 10
 
 [sub_resource type="StandardMaterial3D" id="Material_band"]
-albedo_color = Color(0.784314, 0.635294, 0.345098, 1)
-metallic = 0.25
-roughness = 0.55
+albedo_color = Color(0.96, 0.72, 0.24, 1)
+metallic = 0.3
+roughness = 0.42
+emission_enabled = true
+emission = Color(0.42, 0.24, 0.04, 1)
 
 [node name="DashBreakable3D" type="StaticBody3D"]
 collision_layer = 1

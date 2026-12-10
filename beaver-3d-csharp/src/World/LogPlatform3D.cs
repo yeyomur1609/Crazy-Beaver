@@ -99,6 +99,7 @@ public partial class LogPlatform3D : AnimatableBody3D
         {
             _restVisualLocalPos = VisualNode.Position;
             _restVisualLocalScale = VisualNode.Scale;
+            BuildModeVisualIndicator();
         }
 
         InitializeEndpoints();
@@ -215,6 +216,75 @@ public partial class LogPlatform3D : AnimatableBody3D
 #endif
 
         SyncToPhysics = Mode != LogPlatformMode.Impulse;
+    }
+
+    private void BuildModeVisualIndicator()
+    {
+        if (!IsInstanceValid(VisualNode) || VisualNode == null || VisualNode.GetNodeOrNull("ModeTrimA") != null)
+        {
+            return;
+        }
+
+        Color trimColor;
+        Color trimEmission;
+        float emissionEnergy;
+        switch (Mode)
+        {
+            case LogPlatformMode.Moving:
+                trimColor = new Color(0.24f, 0.78f, 1.0f, 1f);
+                trimEmission = new Color(0.14f, 0.55f, 0.95f, 1f);
+                emissionEnergy = 1.15f;
+                break;
+
+            case LogPlatformMode.Falling:
+                trimColor = new Color(0.95f, 0.42f, 0.16f, 1f);
+                trimEmission = new Color(0.75f, 0.24f, 0.06f, 1f);
+                emissionEnergy = 0.95f;
+                break;
+
+            default:
+                trimColor = new Color(0.32f, 0.95f, 0.44f, 1f);
+                trimEmission = new Color(0.20f, 0.85f, 0.32f, 1f);
+                emissionEnergy = 1.6f;
+                break;
+        }
+
+        StandardMaterial3D trimMat = new()
+        {
+            AlbedoColor = trimColor,
+            Metallic = 0.2f,
+            Roughness = 0.3f,
+            EmissionEnabled = true,
+            Emission = trimEmission,
+            EmissionEnergyMultiplier = emissionEnergy
+        };
+
+        if (Mode == LogPlatformMode.Impulse)
+        {
+            MeshInstance3D pad = new()
+            {
+                Name = "ModeTrimA",
+                Position = new Vector3(0f, 0.34f, 0f),
+                Mesh = new BoxMesh { Size = new Vector3(0.86f, 0.08f, 2.2f) },
+                MaterialOverride = trimMat
+            };
+            VisualNode.AddChild(pad);
+        }
+        else
+        {
+            foreach (float zOff in new[] { -1.25f, 1.25f })
+            {
+                MeshInstance3D band = new()
+                {
+                    Name = zOff < 0f ? "ModeTrimA" : "ModeTrimB",
+                    Position = new Vector3(0f, 0f, zOff),
+                    Mesh = new TorusMesh { InnerRadius = 0.48f, OuterRadius = 0.56f, RingSegments = 12 },
+                    RotationDegrees = new Vector3(90f, 0f, 0f),
+                    MaterialOverride = trimMat
+                };
+                VisualNode.AddChild(band);
+            }
+        }
     }
 
     private void InitializeEndpoints()

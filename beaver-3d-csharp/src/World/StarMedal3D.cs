@@ -7,7 +7,7 @@ namespace Beaver3D.World;
 
 /// <summary>
 /// Estrella / Medalla Castor coleccionable (3 por nivel estilo Super Mario Bros).
-/// Se consolida en el guardado únicamente al completar el nivel.
+/// Se consolida en el guardado únicamente al completar el nivel y hace un pop visual al recogerse.
 /// </summary>
 #if GODOT4_1_OR_GREATER
 [GlobalClass]
@@ -17,7 +17,7 @@ public partial class StarMedal3D : Area3D
     [Signal]
     public delegate void MedalCollectedEventHandler(int medalIndex);
 
-    [Export(PropertyHint.Range, "0,2,1")] public int MedalIndex { get; set; }
+    [Export(PropertyHint.Range, "0,4,1")] public int MedalIndex { get; set; }
     [Export] public Node3D? VisualNode { get; set; }
     [Export(PropertyHint.Range, "10.0,360.0,5.0")] public float RotationSpeedDegrees { get; set; } = 90f;
 
@@ -82,7 +82,19 @@ public partial class StarMedal3D : Area3D
         SetDeferred(Area3D.PropertyName.Monitoring, false);
         level?.CallDeferred(LevelController.MethodName.CollectStarMedal, MedalIndex);
         EmitSignal(SignalName.MedalCollected, MedalIndex);
-        QueueFree();
+
+        if (IsInstanceValid(VisualNode) && VisualNode != null)
+        {
+            Tween pop = CreateTween();
+            pop.TweenProperty(VisualNode, "position", _baseVisualPos + new Vector3(0f, 0.85f, 0f), 0.18f)
+                .SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+            pop.Parallel().TweenProperty(VisualNode, "scale", Vector3.Zero, 0.22f);
+            pop.TweenCallback(Callable.From(QueueFree));
+        }
+        else
+        {
+            QueueFree();
+        }
     }
 
     private static void ApplyAlreadyCollectedTint(Node? node)

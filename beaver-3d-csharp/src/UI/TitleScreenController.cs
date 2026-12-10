@@ -8,7 +8,8 @@ using Godot;
 namespace Beaver3D.UI;
 
 /// <summary>
-/// Pantalla de inicio estilo Super Mario Bros con diorama 3D y selección de 3 ranuras de guardado.
+/// Pantalla de inicio estilo Super Mario Bros con diorama 3D limpio y selector de 3 ranuras.
+/// Oculta MenuPanel cuando SlotsPanel está abierto para no tapar el diorama 3D y soporta Esc/Volver.
 /// </summary>
 public partial class TitleScreenController : Control
 {
@@ -17,7 +18,9 @@ public partial class TitleScreenController : Control
     [Export] public Button? PlayButton { get; set; }
     [Export] public Button? RewardsButton { get; set; }
     [Export] public Button? QuitButton { get; set; }
+    [Export] public Control? MenuPanel { get; set; }
     [Export] public Control? SlotsPanel { get; set; }
+    [Export] public Button? CloseSlotsButton { get; set; }
 
     private int _pendingDeleteSlot = -1;
 
@@ -27,11 +30,13 @@ public partial class TitleScreenController : Control
         SceneLoader.Instance?.SetCursorMode(SceneLoader.CursorMode.UiVisible);
 
         DioramaPivot ??= GetNodeOrNull<Node3D>("SubViewportContainer/SubViewport/DioramaRoot/BeaverSpinPivot");
-        FeedbackLabel ??= FindNode<Label>("FeedbackLabel");
-        PlayButton ??= FindNode<Button>("PlayButton");
-        RewardsButton ??= FindNode<Button>("RewardsButton");
-        QuitButton ??= FindNode<Button>("QuitButton");
-        SlotsPanel ??= FindNode<Control>("SlotsPanel");
+        FeedbackLabel ??= UiNodeLookup.FindNode<Label>(this, "FeedbackLabel");
+        PlayButton ??= UiNodeLookup.FindNode<Button>(this, "PlayButton");
+        RewardsButton ??= UiNodeLookup.FindNode<Button>(this, "RewardsButton");
+        QuitButton ??= UiNodeLookup.FindNode<Button>(this, "QuitButton");
+        MenuPanel ??= UiNodeLookup.FindNode<Control>(this, "MenuPanel");
+        SlotsPanel ??= UiNodeLookup.FindNode<Control>(this, "SlotsPanel");
+        CloseSlotsButton ??= UiNodeLookup.FindNode<Button>(this, "CloseSlotsButton");
 
         if (PlayButton != null)
         {
@@ -49,6 +54,11 @@ public partial class TitleScreenController : Control
             QuitButton.Pressed += OnQuitPressed;
         }
 
+        if (CloseSlotsButton != null)
+        {
+            CloseSlotsButton.Pressed += CloseSlotsPanel;
+        }
+
         BindSlotButtons();
         RefreshSlots();
     }
@@ -61,13 +71,62 @@ public partial class TitleScreenController : Control
         }
     }
 
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (@event.IsActionPressed("ui_cancel") && SlotsPanel != null && SlotsPanel.Visible)
+        {
+            GetViewport()?.SetInputAsHandled();
+            if (_pendingDeleteSlot != -1)
+            {
+                _pendingDeleteSlot = -1;
+                if (FeedbackLabel != null)
+                {
+                    FeedbackLabel.Text = "Borrado cancelado.";
+                }
+
+                RefreshSlots();
+            }
+            else
+            {
+                CloseSlotsPanel();
+            }
+        }
+    }
+
     private void OnPlayButtonPressed()
     {
         if (SlotsPanel != null)
         {
             SlotsPanel.Visible = true;
+            if (MenuPanel != null)
+            {
+                MenuPanel.Visible = false;
+            }
+
             RefreshSlots();
+            UiNodeLookup.FindNode<Button>(this, "Slot1PlayButton")?.GrabFocus();
         }
+    }
+
+    private void CloseSlotsPanel()
+    {
+        _pendingDeleteSlot = -1;
+        if (FeedbackLabel != null)
+        {
+            FeedbackLabel.Text = string.Empty;
+        }
+
+        if (SlotsPanel != null)
+        {
+            SlotsPanel.Visible = false;
+        }
+
+        if (MenuPanel != null)
+        {
+            MenuPanel.Visible = true;
+        }
+
+        PlayButton?.GrabFocus();
     }
 
     private void OnRewardsPressed()
@@ -85,8 +144,8 @@ public partial class TitleScreenController : Control
         for (int slot = 1; slot <= SaveManager.MaxSlots; slot++)
         {
             int capturedSlot = slot;
-            Button? selectBtn = FindNode<Button>($"Slot{slot}PlayButton");
-            Button? deleteBtn = FindNode<Button>($"Slot{slot}DeleteButton");
+            Button? selectBtn = UiNodeLookup.FindNode<Button>(this, $"Slot{slot}PlayButton");
+            Button? deleteBtn = UiNodeLookup.FindNode<Button>(this, $"Slot{slot}DeleteButton");
 
             if (selectBtn != null)
             {
@@ -111,9 +170,9 @@ public partial class TitleScreenController : Control
         SaveSlotSummary[] summaries = app.SaveManager.ListSlotSummaries(app.Catalog);
         foreach (SaveSlotSummary summary in summaries)
         {
-            Label? info = FindNode<Label>($"Slot{summary.SlotIndex}InfoLabel");
-            Button? playBtn = FindNode<Button>($"Slot{summary.SlotIndex}PlayButton");
-            Button? delBtn = FindNode<Button>($"Slot{summary.SlotIndex}DeleteButton");
+            Label? info = UiNodeLookup.FindNode<Label>(this, $"Slot{summary.SlotIndex}InfoLabel");
+            Button? playBtn = UiNodeLookup.FindNode<Button>(this, $"Slot{summary.SlotIndex}PlayButton");
+            Button? delBtn = UiNodeLookup.FindNode<Button>(this, $"Slot{summary.SlotIndex}DeleteButton");
 
             if (!summary.Exists)
             {
@@ -150,7 +209,10 @@ public partial class TitleScreenController : Control
                 if (delBtn != null)
                 {
                     delBtn.Visible = true;
-                    delBtn.Text = "Borrar";
+                    delBtn.Text = _pendingDeleteSlot == summary.SlotIndex ? "¿Confirmar?" : "Borrar";
+                    delBtn.Modulate = _pendingDeleteSlot == summary.SlotIndex
+                        ? new Color(1.1f, 0.55f, 0.55f, 1f)
+                        : Colors.White;
                 }
 
                 continue;
@@ -161,10 +223,14 @@ public partial class TitleScreenController : Control
             string worldTitle = world != null ? $"M{world.WorldIndex}: {world.Title}" : summary.CurrentWorldId;
             string charName = ch?.DisplayName ?? summary.CharacterId;
             int totalStarsPossible = Math.Max(1, app.Catalog.GetTotalStarsPossible());
+            int totalLevels = Math.Max(1, app.Catalog.Worlds.Count * 3);
+            int mins = Math.Max(0, (int)Math.Round(summary.PlayTimeSeconds / 60.0));
 
             if (info != null)
             {
-                info.Text = $"RANURA {summary.SlotIndex} — {charName} | {worldTitle}\n★ {summary.TotalStars}/{totalStarsPossible}   Monedas: {summary.TotalCoins}   Vidas: {summary.Lives}";
+                info.Text =
+                    $"RANURA {summary.SlotIndex} — {charName} | {worldTitle}\n" +
+                    $"★ {summary.TotalStars}/{totalStarsPossible}   •   Monedas: {summary.TotalCoins}   •   Vidas: {summary.Lives}   •   Niveles: {summary.CompletedLevels}/{totalLevels} ({mins}m)";
             }
 
             if (playBtn != null)
@@ -175,7 +241,9 @@ public partial class TitleScreenController : Control
             if (delBtn != null)
             {
                 delBtn.Visible = true;
-                delBtn.Text = _pendingDeleteSlot == summary.SlotIndex ? "¿Confirmar?" : "Borrar";
+                bool armed = _pendingDeleteSlot == summary.SlotIndex;
+                delBtn.Text = armed ? "¿Confirmar?" : "Borrar";
+                delBtn.Modulate = armed ? new Color(1.15f, 0.5f, 0.5f, 1f) : Colors.White;
             }
         }
     }
@@ -214,7 +282,7 @@ public partial class TitleScreenController : Control
             _pendingDeleteSlot = slot;
             if (FeedbackLabel != null)
             {
-                FeedbackLabel.Text = $"Pulsa de nuevo para borrar la Ranura {slot}.";
+                FeedbackLabel.Text = $"Pulsa de nuevo para confirmar el borrado de la Ranura {slot} (Esc para cancelar).";
             }
 
             RefreshSlots();
@@ -229,29 +297,5 @@ public partial class TitleScreenController : Control
         }
 
         RefreshSlots();
-    }
-
-    private T? FindNode<T>(string targetName) where T : Node
-    {
-        return FindNodeRecursive<T>(this, targetName);
-    }
-
-    private static T? FindNodeRecursive<T>(Node root, string targetName) where T : Node
-    {
-        foreach (Node child in root.GetChildren())
-        {
-            if (child is T match && string.Equals(child.Name.ToString(), targetName, StringComparison.Ordinal))
-            {
-                return match;
-            }
-
-            T? nested = FindNodeRecursive<T>(child, targetName);
-            if (nested != null)
-            {
-                return nested;
-            }
-        }
-
-        return null;
     }
 }

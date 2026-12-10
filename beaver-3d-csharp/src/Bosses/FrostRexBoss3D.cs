@@ -6,7 +6,8 @@ namespace Beaver3D.Bosses;
 
 /// <summary>
 /// Jefe del Mundo 3 (Cumbres Heladas): Guardián Glacial.
-/// Realiza deslizamientos rápidos por la pista de hielo hasta chocar o agotarse, quedando vulnerable.
+/// Telegrafía y fija la dirección antes de cada deslizamiento veloz, frena antes de exponer
+/// su punto débil (para nunca anunciar vulnerabilidad mientras embiste) y respeta los bordes de la pista.
 /// </summary>
 #if GODOT4_1_OR_GREATER
 [GlobalClass]
@@ -16,7 +17,9 @@ public partial class FrostRexBoss3D : BossBase3D
     private enum State
     {
         PrepareSlide,
+        SlideWindup,
         IceSlide,
+        BrakeToRecover,
         Recover
     }
 
@@ -34,13 +37,21 @@ public partial class FrostRexBoss3D : BossBase3D
         _state = State.PrepareSlide;
         _stateTimer = 0.9f;
         _slidesRemaining = 2;
+        if (IsInstanceValid(VisualNode) && VisualNode != null)
+        {
+            VisualNode.Rotation = Vector3.Zero;
+        }
     }
 
     protected override void OnDamaged()
     {
         _state = State.PrepareSlide;
-        _stateTimer = 0.8f;
+        _stateTimer = 1.15f;
         _slidesRemaining = IsEnraged ? 3 : 2;
+        if (IsInstanceValid(VisualNode) && VisualNode != null)
+        {
+            VisualNode.Rotation = Vector3.Zero;
+        }
     }
 
     protected override void UpdateBossAI(float dt)
@@ -56,7 +67,7 @@ public partial class FrostRexBoss3D : BossBase3D
         }
 
         _stateTimer -= dt;
-        float mult = IsEnraged ? 1.28f : 1.0f;
+        float mult = IsEnraged ? 1.26f : 1.0f;
 
         switch (_state)
         {
@@ -64,54 +75,109 @@ public partial class FrostRexBoss3D : BossBase3D
                 vel.X = 0f;
                 vel.Z = 0f;
                 RotateTowardPlayer(dt, 9f);
+                LerpVisual(Vector3.One, 0f, dt);
                 if (_stateTimer <= 0f)
                 {
-                    if (TargetPlayer != null)
-                    {
-                        Vector3 d = TargetPlayer.GlobalPosition - GlobalPosition;
-                        d.Y = 0f;
-                        _slideDir = d.LengthSquared() > 0.001f ? d.Normalized() : Vector3.Forward;
-                    }
+                    LockSlideDirection();
+                    _state = State.SlideWindup;
+                    _stateTimer = 0.34f;
+                }
+                break;
 
+            case State.SlideWindup:
+                vel.X = 0f;
+                vel.Z = 0f;
+                LerpVisual(new Vector3(1.16f, 0.78f, 1.16f), 0.18f, dt * 2.5f);
+                if (_stateTimer <= 0f)
+                {
                     _state = State.IceSlide;
-                    _stateTimer = 1.25f;
+                    _stateTimer = 1.2f;
                 }
                 break;
 
             case State.IceSlide:
                 vel.X = _slideDir.X * SlideSpeed * mult;
                 vel.Z = _slideDir.Z * SlideSpeed * mult;
-                if (IsOnWall() || _stateTimer <= 0f)
+                LerpVisual(new Vector3(1.06f, 0.84f, 1.12f), -0.14f, dt * 2f);
+                VisualNode?.RotateY(dt * 12f);
+
+                if (IsOnWall() || !HasFloorAhead(_slideDir, 1.85f) || _stateTimer <= 0f)
                 {
                     _slidesRemaining--;
                     if (_slidesRemaining > 0)
                     {
+                        vel.X *= 0.25f;
+                        vel.Z *= 0.25f;
                         _state = State.PrepareSlide;
-                        _stateTimer = 0.45f;
+                        _stateTimer = 0.6f;
                     }
                     else
                     {
-                        _state = State.Recover;
-                        _stateTimer = VulnerableDuration;
-                        SetVulnerable(true);
+                        _state = State.BrakeToRecover;
+                        _stateTimer = 0.65f;
                     }
                 }
                 break;
 
+            case State.BrakeToRecover:
+                vel.X = Mathf.MoveToward(vel.X, 0f, 24f * dt);
+                vel.Z = Mathf.MoveToward(vel.Z, 0f, 24f * dt);
+                LerpVisual(new Vector3(1.08f, 0.90f, 1.08f), 0f, dt);
+
+                float horizSpeedSq = vel.X * vel.X + vel.Z * vel.Z;
+                if (horizSpeedSq <= 3.0f || _stateTimer <= 0f)
+                {
+                    vel.X = 0f;
+                    vel.Z = 0f;
+                    _state = State.Recover;
+                    _stateTimer = VulnerableDuration;
+                    SetVulnerable(true);
+                }
+                break;
+
             case State.Recover:
-                vel.X = Mathf.MoveToward(vel.X, 0f, 18f * dt);
-                vel.Z = Mathf.MoveToward(vel.Z, 0f, 18f * dt);
+                vel.X = 0f;
+                vel.Z = 0f;
+                LerpVisual(new Vector3(1.05f, 0.92f, 1.05f), 0.1f, dt);
+                UpdateVulnerableBeacon(_stateTimer);
                 if (_stateTimer <= 0f)
                 {
                     SetVulnerable(false);
                     _slidesRemaining = IsEnraged ? 3 : 2;
                     _state = State.PrepareSlide;
-                    _stateTimer = 0.7f;
+                    _stateTimer = 0.75f;
                 }
                 break;
         }
 
         Velocity = vel;
         MoveAndSlide();
+    }
+
+    private void LockSlideDirection()
+    {
+        if (TargetPlayer != null)
+        {
+            Vector3 d = TargetPlayer.GlobalPosition - GlobalPosition;
+            d.Y = 0f;
+            _slideDir = d.LengthSquared() > 0.001f ? d.Normalized() : -GlobalTransform.Basis.Z;
+            float yaw = Mathf.Atan2(-_slideDir.X, -_slideDir.Z);
+            GlobalRotation = new Vector3(GlobalRotation.X, yaw, GlobalRotation.Z);
+        }
+    }
+
+    private void LerpVisual(Vector3 scale, float pitchRad, float dt)
+    {
+        if (!IsInstanceValid(VisualNode) || VisualNode == null)
+        {
+            return;
+        }
+
+        float w = 1f - Mathf.Exp(-14f * dt);
+        VisualNode.Scale = VisualNode.Scale.Lerp(scale, w);
+        VisualNode.Rotation = new Vector3(
+            Mathf.LerpAngle(VisualNode.Rotation.X, pitchRad, w),
+            _state == State.IceSlide ? VisualNode.Rotation.Y : Mathf.LerpAngle(VisualNode.Rotation.Y, 0f, w),
+            VisualNode.Rotation.Z);
     }
 }

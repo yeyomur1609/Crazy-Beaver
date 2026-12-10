@@ -1,35 +1,72 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://src/UI/HudController.cs" id="1_hud"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_topbar"]
-bg_color = Color(0.05, 0.08, 0.15, 0.72)
+bg_color = Color(0.05, 0.08, 0.15, 0.78)
 border_width_bottom = 2
 border_color = Color(0.98, 0.8, 0.24, 0.9)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_subpanel"]
+bg_color = Color(0.06, 0.09, 0.16, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.35, 0.32, 0.95)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_energypanel"]
 bg_color = Color(0.06, 0.09, 0.16, 0.82)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.95, 0.35, 0.32, 0.9)
+border_color = Color(0.32, 0.82, 1, 0.9)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_energypanel"]
-bg_color = Color(0.06, 0.09, 0.16, 0.78)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.32, 0.82, 1, 0.85)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
+[sub_resource type="StyleBoxFlat" id="StyleBox_bar_bg"]
+bg_color = Color(0.08, 0.1, 0.16, 0.95)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_energy_fill"]
+bg_color = Color(0.32, 0.84, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_boss_fill"]
+bg_color = Color(0.94, 0.24, 0.24, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_status"]
+content_margin_left = 24.0
+content_margin_top = 14.0
+content_margin_right = 24.0
+content_margin_bottom = 14.0
+bg_color = Color(0.06, 0.09, 0.18, 0.92)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.84, 0.26, 0.96)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_modal"]
 bg_color = Color(0.07, 0.1, 0.18, 0.96)
@@ -60,7 +97,7 @@ script = ExtResource("1_hud")
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 64.0
+offset_bottom = 70.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBox_topbar")
@@ -68,9 +105,9 @@ theme_override_styles/panel = SubResource("StyleBox_topbar")
 [node name="Margin" type="MarginContainer" parent="HudRoot/TopBar"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 20
+theme_override_constants/margin_left = 22
 theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 20
+theme_override_constants/margin_right = 22
 theme_override_constants/margin_bottom = 8
 
 [node name="Columns" type="HBoxContainer" parent="HudRoot/TopBar/Margin"]
@@ -94,7 +131,7 @@ text = "CASTOR × 3"
 layout_mode = 2
 mouse_filter = 2
 theme_override_font_sizes/font_size = 15
-text = "MONEDAS × 00"
+text = "Monedas: 00"
 
 [node name="CenterLeftBox" type="VBoxContainer" parent="HudRoot/TopBar/Margin/Columns"]
 layout_mode = 2
@@ -105,14 +142,14 @@ mouse_filter = 2
 layout_mode = 2
 mouse_filter = 2
 theme_override_font_sizes/font_size = 16
-text = "PODER: Normal"
+text = "Sin Power-Up"
 
 [node name="ReserveLabel" type="Label" parent="HudRoot/TopBar/Margin/Columns/CenterLeftBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.8, 0.9, 1, 0.9)
+theme_override_colors/font_color = Color(0.8, 0.9, 1, 0.72)
 theme_override_font_sizes/font_size = 14
-text = "RESERVA [R]: —"
+text = "Reserva [R]: —"
 
 [node name="CenterRightBox" type="VBoxContainer" parent="HudRoot/TopBar/Margin/Columns"]
 layout_mode = 2
@@ -123,15 +160,16 @@ mouse_filter = 2
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.86, 0.3, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 19
 text = "M1-1"
 horizontal_alignment = 1
 
 [node name="MedalsLabel" type="Label" parent="HudRoot/TopBar/Margin/Columns/CenterRightBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 15
-text = "ESTRELLAS: ☆ ☆ ☆"
+theme_override_colors/font_color = Color(1, 0.9, 0.38, 1)
+theme_override_font_sizes/font_size = 17
+text = "☆ ☆ ☆"
 horizontal_alignment = 1
 
 [node name="RightBox" type="VBoxContainer" parent="HudRoot/TopBar/Margin/Columns"]
@@ -143,24 +181,23 @@ mouse_filter = 2
 layout_mode = 2
 mouse_filter = 2
 theme_override_font_sizes/font_size = 16
-text = "PUNTAJE: 000000"
+text = "000000 pts"
 horizontal_alignment = 2
 
 [node name="TimerLabel" type="Label" parent="HudRoot/TopBar/Margin/Columns/RightBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.45, 1)
 theme_override_font_sizes/font_size = 16
-text = "TIEMPO: 240"
+text = "Tiempo: 240"
 horizontal_alignment = 2
 
 [node name="EnergyPanel" type="PanelContainer" parent="HudRoot"]
 visible = false
 layout_mode = 1
 offset_left = 20.0
-offset_top = 74.0
-offset_right = 270.0
-offset_bottom = 128.0
+offset_top = 80.0
+offset_right = 276.0
+offset_bottom = 136.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBox_energypanel")
 
@@ -187,6 +224,8 @@ text = "ESPÍRITU: 100/100"
 custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
 mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBox_bar_bg")
+theme_override_styles/fill = SubResource("StyleBox_energy_fill")
 max_value = 100.0
 value = 100.0
 show_percentage = false
@@ -194,35 +233,38 @@ show_percentage = false
 [node name="BossPanel" type="PanelContainer" parent="HudRoot"]
 visible = false
 layout_mode = 1
-anchors_preset = 5
+anchors_preset = 7
 anchor_left = 0.5
+anchor_top = 1.0
 anchor_right = 0.5
-offset_left = -220.0
-offset_top = 74.0
-offset_right = 220.0
-offset_bottom = 132.0
+anchor_bottom = 1.0
+offset_left = -240.0
+offset_top = -84.0
+offset_right = 240.0
+offset_bottom = -20.0
 grow_horizontal = 2
+grow_vertical = 0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBox_subpanel")
 
 [node name="BossMargin" type="MarginContainer" parent="HudRoot/BossPanel"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 14
+theme_override_constants/margin_left = 16
 theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 14
-theme_override_constants/margin_bottom = 8
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 10
 
 [node name="BossVBox" type="VBoxContainer" parent="HudRoot/BossPanel/BossMargin"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 5
 
 [node name="BossNameLabel" type="Label" parent="HudRoot/BossPanel/BossMargin/BossVBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.72, 0.68, 1)
-theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(1, 0.78, 0.72, 1)
+theme_override_font_sizes/font_size = 16
 text = "JEFE"
 horizontal_alignment = 1
 
@@ -230,6 +272,8 @@ horizontal_alignment = 1
 custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBox_bar_bg")
+theme_override_styles/fill = SubResource("StyleBox_boss_fill")
 max_value = 3.0
 value = 3.0
 show_percentage = false
@@ -242,18 +286,16 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -300.0
-offset_top = -120.0
-offset_right = 300.0
-offset_bottom = -40.0
+offset_left = -310.0
+offset_top = -140.0
+offset_right = 310.0
+offset_bottom = -10.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.9, 0.35, 1)
-theme_override_colors/font_shadow_color = Color(0.05, 0.06, 0.1, 0.95)
-theme_override_constants/shadow_offset_x = 3
-theme_override_constants/shadow_offset_y = 3
-theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(1, 0.92, 0.42, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBox_status")
 text = "¡NIVEL COMPLETADO!"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -267,10 +309,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -190.0
-offset_top = -170.0
-offset_right = 190.0
-offset_bottom = 170.0
+offset_left = -210.0
+offset_top = -205.0
+offset_right = 210.0
+offset_bottom = 205.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 0
@@ -279,13 +321,13 @@ theme_override_styles/panel = SubResource("StyleBox_modal")
 [node name="PauseMargin" type="MarginContainer" parent="HudRoot/PausePanel"]
 layout_mode = 2
 theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 22
+theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 22
+theme_override_constants/margin_bottom = 20
 
 [node name="PauseVBox" type="VBoxContainer" parent="HudRoot/PausePanel/PauseMargin"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
 [node name="PauseTitle" type="Label" parent="HudRoot/PausePanel/PauseMargin/PauseVBox"]
 layout_mode = 2
@@ -294,25 +336,40 @@ theme_override_font_sizes/font_size = 26
 text = "PAUSA"
 horizontal_alignment = 1
 
+[node name="PauseLevelLabel" type="Label" parent="HudRoot/PausePanel/PauseMargin/PauseVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.9, 1, 0.9)
+theme_override_font_sizes/font_size = 14
+text = "M1-1 — Nivel"
+horizontal_alignment = 1
+
 [node name="ResumeButton" type="Button" parent="HudRoot/PausePanel/PauseMargin/PauseVBox"]
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 text = "Reanudar"
 
 [node name="RestartPauseButton" type="Button" parent="HudRoot/PausePanel/PauseMargin/PauseVBox"]
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 text = "Reiniciar Nivel"
 
 [node name="WorldMapPauseButton" type="Button" parent="HudRoot/PausePanel/PauseMargin/PauseVBox"]
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 text = "Mapa de Mundos"
 
 [node name="TitlePauseButton" type="Button" parent="HudRoot/PausePanel/PauseMargin/PauseVBox"]
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 text = "Volver al Título"
+
+[node name="PauseControlsHint" type="Label" parent="HudRoot/PausePanel/PauseMargin/PauseVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.84, 0.94, 0.78)
+theme_override_font_sizes/font_size = 12
+text = "WASD Mover • Espacio Saltar • Shift Dash • C Poder • R Reserva • E Portal\nLas estrellas y monedas se guardan al llegar a la meta."
+horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="GameOverPanel" type="PanelContainer" parent="HudRoot"]
 visible = false
@@ -322,10 +379,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -200.0
-offset_top = -150.0
-offset_right = 200.0
-offset_bottom = 150.0
+offset_left = -210.0
+offset_top = -170.0
+offset_right = 210.0
+offset_bottom = 170.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 0
@@ -340,14 +397,22 @@ theme_override_constants/margin_bottom = 22
 
 [node name="GOVBox" type="VBoxContainer" parent="HudRoot/GameOverPanel/GOMargin"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 11
 
 [node name="GOTitle" type="Label" parent="HudRoot/GameOverPanel/GOMargin/GOVBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.35, 0.32, 1)
+theme_override_colors/font_color = Color(1, 0.36, 0.32, 1)
 theme_override_font_sizes/font_size = 28
-text = "GAME OVER"
+text = "¡SIN VIDAS!"
 horizontal_alignment = 1
+
+[node name="GOSubtitle" type="Label" parent="HudRoot/GameOverPanel/GOMargin/GOVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.88, 0.96, 0.88)
+theme_override_font_sizes/font_size = 13
+text = "Reintentarás con 3 vidas. Tu progreso guardado está a salvo."
+horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="RetryGameOverButton" type="Button" parent="HudRoot/GameOverPanel/GOMargin/GOVBox"]
 custom_minimum_size = Vector2(0, 44)

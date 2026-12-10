@@ -19,6 +19,7 @@ public sealed class GameSession
     public SaveData Data { get; private set; }
     public GameCatalog Catalog => _catalog;
     public int ActiveSlot => Data.SlotIndex;
+    public bool HasLoadedSlot { get; private set; }
 
     public event Action? SessionChanged;
     public event Action<RewardDefinition>? RewardUnlocked;
@@ -35,6 +36,7 @@ public sealed class GameSession
         Data = createFresh
             ? _saveManager.CreateFreshSlot(slotIndex, _catalog)
             : _saveManager.LoadOrCreateSlot(slotIndex, _catalog);
+        HasLoadedSlot = true;
         SessionChanged?.Invoke();
     }
 
@@ -127,14 +129,15 @@ public sealed class GameSession
 
     public bool[] GetLevelMedals(string levelId)
     {
+        int expected = Math.Max(1, _catalog.GetLevel(levelId)?.StarMedalCount ?? 3);
         if (Data.LevelStarMedals.TryGetValue(levelId, out bool[]? medals) && medals != null)
         {
-            bool[] copy = new bool[3];
-            Array.Copy(medals, copy, Math.Min(3, medals.Length));
+            bool[] copy = new bool[expected];
+            Array.Copy(medals, copy, Math.Min(expected, medals.Length));
             return copy;
         }
 
-        return new bool[3];
+        return new bool[expected];
     }
 
     public int GetLevelStarCount(string levelId)
@@ -184,18 +187,13 @@ public sealed class GameSession
         string activePowerUpId,
         string reservePowerUpId)
     {
-        Data.Lives = Mathf.Clamp(remainingLives, SaveData.DefaultInitialLives, 99);
+        Data.Lives = Mathf.Clamp(remainingLives, 1, 99);
         Data.ActivePowerUpId = activePowerUpId ?? string.Empty;
         Data.ReservePowerUpId = reservePowerUpId ?? string.Empty;
 
-        int totalCoins = Data.TotalCoins + Mathf.Max(0, runCoins);
-        while (totalCoins >= 100)
-        {
-            totalCoins -= 100;
-            Data.Lives = Mathf.Min(99, Data.Lives + 1);
-        }
-
-        Data.TotalCoins = totalCoins;
+        // Coins banked in SaveData are used as persistent Rewards Shop currency;
+        // 100-coin 1-UP conversions stay strictly inside LevelController per run.
+        Data.TotalCoins = Math.Max(0, Data.TotalCoins + Math.Max(0, runCoins));
         Data.TotalScore += Mathf.Max(0, runScore);
 
         if (level != null && !string.IsNullOrEmpty(level.LevelId))
@@ -212,7 +210,7 @@ public sealed class GameSession
             }
 
             bool[] stored = GetLevelMedals(level.LevelId);
-            for (int i = 0; i < Math.Min(3, runMedals.Length); i++)
+            for (int i = 0; i < Math.Min(stored.Length, runMedals.Length); i++)
             {
                 stored[i] = stored[i] || runMedals[i];
             }
@@ -234,6 +232,7 @@ public sealed class GameSession
     {
         Data.Lives = SaveData.DefaultInitialLives;
         Data.ActivePowerUpId = string.Empty;
+        Data.ReservePowerUpId = string.Empty;
         SaveNow();
     }
 

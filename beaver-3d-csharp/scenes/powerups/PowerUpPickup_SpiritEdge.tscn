@@ -1,20 +1,36 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://src/PowerUps/PowerUpPickup3D.cs" id="1_pickup"]
 [ext_resource type="Resource" path="res://resources/powerups/SpiritEdge.tres" id="2_power"]
 [ext_resource type="Shader" path="res://assets/shaders/common/spirit_energy.gdshader" id="3_energy"]
 
 [sub_resource type="SphereShape3D" id="SphereShape_power"]
-radius = 0.5
+radius = 0.55
 
-[sub_resource type="SphereMesh" id="SphereMesh_power"]
-radius = 0.34
-height = 0.68
+[sub_resource type="PrismMesh" id="PrismMesh_blade"]
+size = Vector3(0.32, 0.62, 0.14)
+
+[sub_resource type="TorusMesh" id="TorusMesh_ring"]
+inner_radius = 0.3
+outer_radius = 0.38
+ring_segments = 14
+
+[sub_resource type="StandardMaterial3D" id="Mat_blade_core"]
+albedo_color = Color(0.65, 0.35, 1, 1)
+metallic = 0.35
+roughness = 0.22
+emission_enabled = true
+emission = Color(0.55, 0.22, 0.95, 1)
+emission_energy_multiplier = 1.6
+
+[sub_resource type="SphereMesh" id="SphereMesh_halo"]
+radius = 0.44
+height = 0.88
 
 [sub_resource type="ShaderMaterial" id="Mat_spirit"]
 shader = ExtResource("3_energy")
 shader_parameter/energy_color = Color(0.65, 0.35, 1, 1)
-shader_parameter/opacity = 0.85
+shader_parameter/opacity = 0.65
 
 [node name="PowerUpPickup_SpiritEdge" type="Area3D"]
 collision_layer = 8
@@ -29,6 +45,16 @@ shape = SubResource("SphereShape_power")
 
 [node name="Visual" type="Node3D" parent="."]
 
-[node name="Core" type="MeshInstance3D" parent="Visual"]
-mesh = SubResource("SphereMesh_power")
+[node name="BladeCore" type="MeshInstance3D" parent="Visual"]
+rotation_degrees = Vector3(0, 0, 15)
+mesh = SubResource("PrismMesh_blade")
+material_override = SubResource("Mat_blade_core")
+
+[node name="SpiritRing" type="MeshInstance3D" parent="Visual"]
+rotation_degrees = Vector3(58, 25, 0)
+mesh = SubResource("TorusMesh_ring")
+material_override = SubResource("Mat_blade_core")
+
+[node name="Halo" type="MeshInstance3D" parent="Visual"]
+mesh = SubResource("SphereMesh_halo")
 material_override = SubResource("Mat_spirit")

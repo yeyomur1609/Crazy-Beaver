@@ -130,6 +130,7 @@ public partial class QuestionBlock3D : StaticBody3D
         }
         else if (GrantDirectRewardWhenNoScene)
         {
+            CallDeferred(MethodName.SpawnDirectCoinBurst);
             if (GetTree().GetFirstNodeInGroup("level_controller") is LevelController level)
             {
                 level.CallDeferred(LevelController.MethodName.AddCoin, DirectCoinReward);
@@ -205,6 +206,40 @@ public partial class QuestionBlock3D : StaticBody3D
                     .SetEase(Tween.EaseType.Out);
             }
         }
+    }
+
+    private void SpawnDirectCoinBurst()
+    {
+        if (!IsInsideTree())
+        {
+            return;
+        }
+
+        Vector3 startPos = IsInstanceValid(RewardSpawnPoint) && RewardSpawnPoint != null
+            ? RewardSpawnPoint.GlobalPosition
+            : GlobalPosition + new Vector3(0f, RewardSpawnHeightOffset, 0f);
+        MeshInstance3D coinBurst = new()
+        {
+            TopLevel = true,
+            RotationDegrees = new Vector3(90f, 0f, 0f),
+            Mesh = new CylinderMesh { TopRadius = 0.28f, BottomRadius = 0.28f, Height = 0.08f },
+            MaterialOverride = new StandardMaterial3D
+            {
+                AlbedoColor = new Color(1f, 0.84f, 0.16f),
+                Metallic = 0.7f,
+                Roughness = 0.2f,
+                EmissionEnabled = true,
+                Emission = new Color(0.55f, 0.4f, 0.04f)
+            }
+        };
+        AddChild(coinBurst);
+        coinBurst.GlobalPosition = startPos;
+
+        Tween t = coinBurst.CreateTween();
+        t.TweenProperty(coinBurst, "global_position:y", startPos.Y + 1.0f, 0.22f).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
+        t.Parallel().TweenProperty(coinBurst, "rotation_degrees:y", 540f, 0.36f);
+        t.TweenProperty(coinBurst, "scale", Vector3.Zero, 0.14f);
+        t.TweenCallback(Callable.From(coinBurst.QueueFree));
     }
 
     private void MarkAsUsed()

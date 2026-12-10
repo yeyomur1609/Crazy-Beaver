@@ -15,6 +15,7 @@ height = 3.0
 shader = ExtResource("2_bark")
 shader_parameter/bark_dark = Color(0.26, 0.14, 0.07, 1)
 shader_parameter/bark_light = Color(0.55, 0.33, 0.16, 1)
+shader_parameter/use_local_space = 1.0
 
 [sub_resource type="BoxShape3D" id="BoxShape_rider"]
 size = Vector3(1.1, 0.3, 2.9)

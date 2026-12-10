@@ -10,15 +10,15 @@ namespace Beaver3D.Core;
 
 /// <summary>
 /// Controlador local de un nivel o arena de jefe.
-/// Gestiona el intento actual (monedas, medallas, checkpoint, abismo, tiempo, pausa, Game Over y victoria)
-/// y consolida el progreso en GameApp.Session únicamente al completar el nivel o derrotar al jefe.
+/// Gestiona el intento actual, transición suave de respawn, resguardo ante SceneLoader.IsTransitioning,
+/// avance automático a NextLevelId al completar y consolidación limpia de progreso al llegar a la meta.
 /// </summary>
 #if GODOT4_1_OR_GREATER
 [GlobalClass]
 #endif
 public partial class LevelController : Node
 {
-    private const float PostRespawnGraceSeconds = 0.25f;
+    private const float PostRespawnGraceSeconds = 0.35f;
 
     private static readonly StringName PlayerGroup = "player";
     private static readonly StringName LevelControllerGroup = "level_controller";
@@ -44,6 +44,9 @@ public partial class LevelController : Node
     public delegate void CheckpointActivatedEventHandler(Vector3 checkpointPosition);
 
     [Signal]
+    public delegate void OneUpAwardedEventHandler(int totalLives);
+
+    [Signal]
     public delegate void LevelCompletedEventHandler(int finalScore, int starsEarned);
 
     [Signal]
@@ -53,18 +56,19 @@ public partial class LevelController : Node
     [Export] public LevelDefinition? FallbackLevel { get; set; }
     [Export(PropertyHint.Range, "-500.0,0.0,0.5")] public float DefaultFallRespawnY { get; set; } = -12.0f;
     [Export(PropertyHint.Range, "1,99,1")] public int StandaloneInitialLives { get; set; } = 3;
-    [Export(PropertyHint.Range, "0.5,8.0,0.2")] public float VictoryHoldSeconds { get; set; } = 2.6f;
+    [Export(PropertyHint.Range, "0.5,8.0,0.2")] public float VictoryHoldSeconds { get; set; } = 2.8f;
 
     [ExportGroup("Scene References")]
     [Export] public Node3D? PlayerNode { get; set; }
     [Export] public BossArenaController? BossArena { get; set; }
 
-    private readonly bool[] _runMedals = new bool[3];
+    private bool[] _runMedals = new bool[3];
     private LevelDefinition? _activeLevel;
     private PlayerController3D? _player;
     private PowerUpHandler? _powerUpHandler;
     private float _fallRespawnY = -12.0f;
     private float _respawnGraceTimer;
+    private float _spawnYaw;
     private float _timeRemaining;
     private int _lastDisplayedSecond = -1;
     private bool _hasTimer;
@@ -76,6 +80,9 @@ public partial class LevelController : Node
     public int RunCoins { get; private set; }
     public int RunScore { get; private set; }
     public int Lives { get; private set; }
+    public int LastBonusScore { get; private set; }
+    public int LastTimeBonus { get; private set; }
+    public LevelDefinition? NextResolvedLevel { get; private set; }
     public Vector3 CurrentSpawnPosition { get; private set; }
     public bool IsPaused => _isPaused;
     public bool IsGameOver => _isGameOver;
@@ -128,12 +135,16 @@ public partial class LevelController : Node
             Input.MouseMode = Input.MouseModeEnum.Captured;
         }
 
-        GameApp.Instance?.SetPlayTimeTracking(true);
         CallDeferred(MethodName.EmitAllInitialState);
     }
 
     public override void _UnhandledInput(InputEvent @event)
     {
+        if (SceneLoader.Instance?.IsTransitioning == true)
+        {
+            return;
+        }
+
         if (@event.IsActionPressed(ActionPause) && !_isGameOver && !_isLevelComplete)
         {
             TogglePause();
@@ -143,7 +154,7 @@ public partial class LevelController : Node
 
     public override void _PhysicsProcess(double delta)
     {
-        if (_isPaused || _isGameOver || _isLevelComplete)
+        if (_isPaused || _isGameOver || _isLevelComplete || SceneLoader.Instance?.IsTransitioning == true)
         {
             return;
         }
@@ -190,6 +201,7 @@ public partial class LevelController : Node
         {
             RunCoins -= 100;
             Lives = Mathf.Min(99, Lives + 1);
+            EmitSignal(SignalName.OneUpAwarded, Lives);
         }
 
         EmitStats();
@@ -213,7 +225,7 @@ public partial class LevelController : Node
 
     public bool CollectStarMedal(int medalIndex)
     {
-        if (_isPaused || _isGameOver || _isLevelComplete || medalIndex < 0 || medalIndex >= 3)
+        if (_isPaused || _isGameOver || _isLevelComplete || medalIndex < 0 || medalIndex >= _runMedals.Length)
         {
             return false;
         }
@@ -225,12 +237,18 @@ public partial class LevelController : Node
 
         _runMedals[medalIndex] = true;
         RunScore += 500;
-        EmitSignal(SignalName.MedalsChanged, _runMedals[0], _runMedals[1], _runMedals[2]);
+        EmitSignal(
+            SignalName.MedalsChanged,
+            _runMedals.Length > 0 && _runMedals[0],
+            _runMedals.Length > 1 && _runMedals[1],
+            _runMedals.Length > 2 && _runMedals[2]);
         EmitStats();
         return true;
     }
 
-    public bool SetCheckpoint(Vector3 checkpointPosition)
+    public bool SetCheckpoint(Vector3 checkpointPosition) => SetCheckpoint(checkpointPosition, null);
+
+    public bool SetCheckpoint(Vector3 checkpointPosition, float? spawnYaw)
     {
         if (_isGameOver || _isLevelComplete)
         {
@@ -238,18 +256,23 @@ public partial class LevelController : Node
         }
 
         CurrentSpawnPosition = checkpointPosition;
+        if (spawnYaw.HasValue)
+        {
+            _spawnYaw = spawnYaw.Value;
+        }
+
         EmitSignal(SignalName.CheckpointActivated, checkpointPosition);
         return true;
     }
 
-    /// <summary>
-    /// Daño proveniente de un enemigo, proyectil o jefe:
-    /// si el jugador tiene un Power-Up equipado, absorbe el golpe y queda invulnerable 1.4 s;
-    /// en estado base pierde una vida y reaparece en el checkpoint.
-    /// </summary>
     public void DamagePlayerAndRespawn(Vector3 hitSourcePosition = default)
     {
         if (_isPaused || _isGameOver || _isLevelComplete || _respawnGraceTimer > 0f)
+        {
+            return;
+        }
+
+        if (_powerUpHandler != null && _powerUpHandler.IsInvulnerable)
         {
             return;
         }
@@ -272,9 +295,6 @@ public partial class LevelController : Node
         HandlePitFallOrFatalHit();
     }
 
-    /// <summary>
-    /// Caída al abismo o golpe letal sin power-up: nunca solo degrada poder; siempre respawnea o activa Game Over.
-    /// </summary>
     public void HandlePitFallOrFatalHit()
     {
         if (_isGameOver || _isLevelComplete || _respawnGraceTimer > 0f)
@@ -292,23 +312,34 @@ public partial class LevelController : Node
             return;
         }
 
-        _respawnGraceTimer = PostRespawnGraceSeconds;
+        _respawnGraceTimer = PostRespawnGraceSeconds + 0.3f;
         Vector3 spawn = CurrentSpawnPosition;
         if (spawn.Y <= _fallRespawnY)
         {
             spawn.Y = _fallRespawnY + 1.5f;
         }
 
+        Vector3 spawnForward = new(-Mathf.Sin(_spawnYaw), 0f, -Mathf.Cos(_spawnYaw));
         PlayerController3D? player = ResolvePlayer();
-        player?.OnRespawned(spawn);
-        BossArena?.ResetEncounter();
 
-        if (_hasTimer && _activeLevel != null && _timeRemaining <= 0f)
+        if (SceneLoader.Instance != null && !SceneLoader.Instance.IsTransitioning)
         {
-            _timeRemaining = _activeLevel.TimeLimitSeconds;
-        }
+            player?.SetControlEnabled(false);
+            SceneLoader.Instance.PlayTeleportFade(() =>
+            {
+                if (!IsInstanceValid(this) || _isGameOver || _isLevelComplete)
+                {
+                    return;
+                }
 
-        EmitSignal(SignalName.PlayerRespawned, spawn);
+                ApplyPlayerRespawn(player, spawn, spawnForward);
+                player?.SetControlEnabled(true);
+            }, 0.18f);
+        }
+        else
+        {
+            ApplyPlayerRespawn(player, spawn, spawnForward);
+        }
     }
 
     public bool CompleteLevel(int bonusScore, string nextScenePathOverride = "", float delayOverride = -1f)
@@ -321,11 +352,15 @@ public partial class LevelController : Node
         _isLevelComplete = true;
         GameApp.Instance?.SetPlayTimeTracking(false);
 
+        int clampedBonus = Mathf.Max(0, bonusScore);
         int timeBonus = _hasTimer ? Mathf.Max(0, Mathf.CeilToInt(_timeRemaining)) * 5 : 0;
-        RunScore += Mathf.Max(0, bonusScore) + timeBonus;
+        LastBonusScore = clampedBonus;
+        LastTimeBonus = timeBonus;
+        RunScore += clampedBonus + timeBonus;
 
         PlayerController3D? player = ResolvePlayer();
         player?.SetControlEnabled(false);
+        player?.CameraRig?.SetInputActive(false);
 
         string activePowerId = _powerUpHandler?.ActivePowerUp?.PowerUpId ?? string.Empty;
         string reservePowerId = _powerUpHandler?.ReservePowerUp?.PowerUpId ?? string.Empty;
@@ -338,6 +373,8 @@ public partial class LevelController : Node
             _runMedals,
             activePowerId,
             reservePowerId);
+
+        NextResolvedLevel = ResolveNextLevel(nextScenePathOverride);
 
         EmitStats();
         EmitSignal(SignalName.LevelCompleted, RunScore, StarsCollectedInRun);
@@ -359,7 +396,7 @@ public partial class LevelController : Node
 
     public void TogglePause()
     {
-        if (_isGameOver || _isLevelComplete)
+        if (_isGameOver || _isLevelComplete || SceneLoader.Instance?.IsTransitioning == true)
         {
             return;
         }
@@ -371,6 +408,11 @@ public partial class LevelController : Node
 
     public void RestartCurrentLevel()
     {
+        if (SceneLoader.Instance?.IsTransitioning == true)
+        {
+            return;
+        }
+
         SetPaused(false);
         _isGameOver = false;
         string currentPath = _activeLevel?.ScenePath ?? GetTree().CurrentScene?.SceneFilePath ?? string.Empty;
@@ -394,6 +436,11 @@ public partial class LevelController : Node
 
     public void ReturnToWorldMap()
     {
+        if (SceneLoader.Instance?.IsTransitioning == true)
+        {
+            return;
+        }
+
         SetPaused(false);
         if (SceneLoader.Instance != null && ResourceLoader.Exists(SceneLoader.WorldMapScenePath))
         {
@@ -407,6 +454,11 @@ public partial class LevelController : Node
 
     public void ReturnToTitle()
     {
+        if (SceneLoader.Instance?.IsTransitioning == true)
+        {
+            return;
+        }
+
         SetPaused(false);
         if (SceneLoader.Instance != null && ResourceLoader.Exists(SceneLoader.TitleScenePath))
         {
@@ -419,14 +471,55 @@ public partial class LevelController : Node
         EmitSignal(SignalName.StatsChanged, RunCoins, RunScore, Lives);
     }
 
+    private void ApplyPlayerRespawn(PlayerController3D? player, Vector3 spawn, Vector3 spawnForward)
+    {
+        player?.OnRespawned(spawn, spawnForward);
+        player?.CameraRig?.SnapToPosition(spawn, _spawnYaw);
+        BossArena?.ResetEncounter();
+
+        if (_hasTimer && _activeLevel != null && _timeRemaining <= 0f)
+        {
+            _timeRemaining = _activeLevel.TimeLimitSeconds;
+            _lastDisplayedSecond = _activeLevel.TimeLimitSeconds;
+            EmitSignal(SignalName.TimerChanged, _lastDisplayedSecond);
+        }
+
+        EmitSignal(SignalName.PlayerRespawned, spawn);
+    }
+
     private void EmitAllInitialState()
     {
         EmitStats();
-        EmitSignal(SignalName.MedalsChanged, _runMedals[0], _runMedals[1], _runMedals[2]);
+        EmitSignal(
+            SignalName.MedalsChanged,
+            _runMedals.Length > 0 && _runMedals[0],
+            _runMedals.Length > 1 && _runMedals[1],
+            _runMedals.Length > 2 && _runMedals[2]);
         if (_hasTimer)
         {
             EmitSignal(SignalName.TimerChanged, Mathf.CeilToInt(_timeRemaining));
         }
+    }
+
+    private LevelDefinition? ResolveNextLevel(string nextScenePathOverride)
+    {
+        GameCatalog? catalog = GameApp.Instance?.Catalog;
+        if (catalog == null)
+        {
+            return null;
+        }
+
+        if (!string.IsNullOrEmpty(nextScenePathOverride))
+        {
+            return catalog.GetLevelByScenePath(nextScenePathOverride);
+        }
+
+        if (_activeLevel != null && !string.IsNullOrEmpty(_activeLevel.NextLevelId))
+        {
+            return catalog.GetLevel(_activeLevel.NextLevelId);
+        }
+
+        return null;
     }
 
     private void NavigateAfterVictory(string nextScenePathOverride)
@@ -434,6 +527,13 @@ public partial class LevelController : Node
         if (SceneLoader.Instance == null)
         {
             GetTree().ReloadCurrentScene();
+            return;
+        }
+
+        LevelDefinition? nextLevel = NextResolvedLevel ?? ResolveNextLevel(nextScenePathOverride);
+        if (nextLevel != null && ResourceLoader.Exists(nextLevel.ScenePath))
+        {
+            SceneLoader.Instance.LoadLevel(nextLevel);
             return;
         }
 
@@ -501,6 +601,9 @@ public partial class LevelController : Node
         _activeLevel ??= FallbackLevel;
         _fallRespawnY = _activeLevel?.FallRespawnY ?? DefaultFallRespawnY;
 
+        int medalCount = Mathf.Clamp(_activeLevel?.StarMedalCount ?? 3, 1, 5);
+        _runMedals = new bool[medalCount];
+
         if (_activeLevel != null && _activeLevel.TimeLimitSeconds > 0)
         {
             _hasTimer = true;
@@ -517,7 +620,7 @@ public partial class LevelController : Node
             if (_activeLevel != null)
             {
                 bool[] saved = GameApp.Instance.Session.GetLevelMedals(_activeLevel.LevelId);
-                Array.Copy(saved, _runMedals, 3);
+                Array.Copy(saved, _runMedals, Mathf.Min(saved.Length, _runMedals.Length));
             }
         }
         else
@@ -545,6 +648,7 @@ public partial class LevelController : Node
         if (_player != null)
         {
             CurrentSpawnPosition = _player.GlobalPosition;
+            _spawnYaw = _player.GlobalRotation.Y;
             _powerUpHandler = _player.PowerUpHandler;
         }
 

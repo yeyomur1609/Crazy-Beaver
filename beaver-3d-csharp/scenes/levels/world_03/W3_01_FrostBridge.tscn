@@ -82,6 +82,12 @@ use_collision = true
 size = Vector3(12, 1, 18)
 material = SubResource("Mat_ice")
 
+[node name="GoalStep" type="CSGBox3D" parent="Geometry"]
+position = Vector3(0, 0.7, -71.5)
+use_collision = true
+size = Vector3(3.5, 1.4, 3.0)
+material = SubResource("Mat_ice")
+
 [node name="Scenery" type="Node3D" parent="."]
 
 [node name="Crystal1" parent="Scenery" instance=ExtResource("15_crystal")]
@@ -99,7 +105,7 @@ position = Vector3(5, 0, -73)
 [node name="Gameplay" type="Node3D" parent="."]
 
 [node name="QuestionFrost" parent="Gameplay" instance=ExtResource("5_qblock")]
-position = Vector3(0, 2.8, -4)
+position = Vector3(0, 2.3, -4)
 RewardScene = ExtResource("6_frost")
 
 [node name="Enemy1" parent="Gameplay" instance=ExtResource("11_enemy")]
@@ -128,13 +134,19 @@ position = Vector3(-9.5, 2.8, -37)
 MedalIndex = 1
 
 [node name="LogImpulse" parent="Gameplay" instance=ExtResource("9_log")]
-position = Vector3(-2.2, 0, -51)
+position = Vector3(-1.2, 0, -50.5)
 Mode = 2
 ImpulseBounceVelocity = 15.0
 
 [node name="LogFall" parent="Gameplay" instance=ExtResource("9_log")]
-position = Vector3(1.8, 0, -54.5)
+position = Vector3(0.4, 0, -55.0)
 Mode = 1
+
+[node name="CoinArcA" parent="Gameplay" instance=ExtResource("7_coin")]
+position = Vector3(-0.4, 3.5, -52.5)
+
+[node name="CoinArcB" parent="Gameplay" instance=ExtResource("7_coin")]
+position = Vector3(0.4, 2.0, -56.5)
 
 [node name="DashBreakIce" parent="Gameplay" instance=ExtResource("10_dashbreak")]
 position = Vector3(3.4, 0, -66)

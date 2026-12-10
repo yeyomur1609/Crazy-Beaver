@@ -16,16 +16,29 @@ public partial class GameCatalog : Resource
     [Export] public Godot.Collections.Array<PowerUpDefinition> PowerUps { get; set; } = new();
     [Export] public Godot.Collections.Array<RewardDefinition> Rewards { get; set; } = new();
 
+    public WorldDefinition? GetDefaultWorld()
+    {
+        foreach (WorldDefinition world in Worlds)
+        {
+            if (world != null)
+            {
+                return world;
+            }
+        }
+
+        return null;
+    }
+
     public WorldDefinition? GetWorld(string? worldId)
     {
         if (string.IsNullOrWhiteSpace(worldId))
         {
-            return Worlds.Count > 0 ? Worlds[0] : null;
+            return GetDefaultWorld();
         }
 
         foreach (WorldDefinition world in Worlds)
         {
-            if (string.Equals(world.WorldId, worldId, StringComparison.Ordinal))
+            if (world != null && string.Equals(world.WorldId, worldId, StringComparison.Ordinal))
             {
                 return world;
             }
@@ -43,9 +56,14 @@ public partial class GameCatalog : Resource
 
         foreach (WorldDefinition world in Worlds)
         {
+            if (world == null)
+            {
+                continue;
+            }
+
             foreach (LevelDefinition level in world.Levels)
             {
-                if (string.Equals(level.LevelId, levelId, StringComparison.Ordinal))
+                if (level != null && string.Equals(level.LevelId, levelId, StringComparison.Ordinal))
                 {
                     return level;
                 }
@@ -64,9 +82,14 @@ public partial class GameCatalog : Resource
 
         foreach (WorldDefinition world in Worlds)
         {
+            if (world == null)
+            {
+                continue;
+            }
+
             foreach (LevelDefinition level in world.Levels)
             {
-                if (string.Equals(level.ScenePath, scenePath, StringComparison.OrdinalIgnoreCase))
+                if (level != null && string.Equals(level.ScenePath, scenePath, StringComparison.OrdinalIgnoreCase))
                 {
                     return level;
                 }
@@ -76,20 +99,35 @@ public partial class GameCatalog : Resource
         return null;
     }
 
-    public CharacterDefinition? GetCharacter(string? characterId)
+    public CharacterDefinition? GetDefaultCharacter()
     {
-        if (!string.IsNullOrWhiteSpace(characterId))
+        foreach (CharacterDefinition character in Characters)
         {
-            foreach (CharacterDefinition character in Characters)
+            if (character != null)
             {
-                if (string.Equals(character.CharacterId, characterId, StringComparison.Ordinal))
-                {
-                    return character;
-                }
+                return character;
             }
         }
 
-        return Characters.Count > 0 ? Characters[0] : null;
+        return null;
+    }
+
+    public CharacterDefinition? GetCharacter(string? characterId)
+    {
+        if (string.IsNullOrWhiteSpace(characterId))
+        {
+            return GetDefaultCharacter();
+        }
+
+        foreach (CharacterDefinition character in Characters)
+        {
+            if (character != null && string.Equals(character.CharacterId, characterId, StringComparison.Ordinal))
+            {
+                return character;
+            }
+        }
+
+        return null;
     }
 
     public PowerUpDefinition? GetPowerUp(string? powerUpId)
@@ -101,7 +139,7 @@ public partial class GameCatalog : Resource
 
         foreach (PowerUpDefinition powerUp in PowerUps)
         {
-            if (string.Equals(powerUp.PowerUpId, powerUpId, StringComparison.Ordinal))
+            if (powerUp != null && string.Equals(powerUp.PowerUpId, powerUpId, StringComparison.Ordinal))
             {
                 return powerUp;
             }
@@ -119,7 +157,7 @@ public partial class GameCatalog : Resource
 
         foreach (PowerUpDefinition powerUp in PowerUps)
         {
-            if (powerUp.PowerType == powerType)
+            if (powerUp != null && powerUp.PowerType == powerType)
             {
                 return powerUp;
             }
@@ -137,7 +175,7 @@ public partial class GameCatalog : Resource
 
         foreach (RewardDefinition reward in Rewards)
         {
-            if (string.Equals(reward.RewardId, rewardId, StringComparison.Ordinal))
+            if (reward != null && string.Equals(reward.RewardId, rewardId, StringComparison.Ordinal))
             {
                 return reward;
             }
@@ -151,9 +189,17 @@ public partial class GameCatalog : Resource
         int total = 0;
         foreach (WorldDefinition world in Worlds)
         {
+            if (world == null)
+            {
+                continue;
+            }
+
             foreach (LevelDefinition level in world.Levels)
             {
-                total += level.StarMedalCount;
+                if (level != null)
+                {
+                    total += Mathf.Max(0, level.StarMedalCount);
+                }
             }
         }
 

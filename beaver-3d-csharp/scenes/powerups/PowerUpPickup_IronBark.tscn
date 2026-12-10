@@ -1,20 +1,42 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://src/PowerUps/PowerUpPickup3D.cs" id="1_pickup"]
 [ext_resource type="Resource" path="res://resources/powerups/IronBark.tres" id="2_power"]
+[ext_resource type="Shader" path="res://assets/shaders/common/spirit_energy.gdshader" id="3_energy"]
 
 [sub_resource type="SphereShape3D" id="SphereShape_power"]
-radius = 0.5
+radius = 0.55
 
-[sub_resource type="BoxMesh" id="BoxMesh_shield"]
-size = Vector3(0.55, 0.55, 0.55)
+[sub_resource type="CylinderMesh" id="CylinderMesh_shield"]
+top_radius = 0.3
+bottom_radius = 0.24
+height = 0.18
+radial_segments = 6
 
-[sub_resource type="StandardMaterial3D" id="Mat_ironbark"]
+[sub_resource type="TorusMesh" id="TorusMesh_rim"]
+inner_radius = 0.28
+outer_radius = 0.36
+ring_segments = 10
+
+[sub_resource type="StandardMaterial3D" id="Mat_bark_gold"]
 albedo_color = Color(0.95, 0.72, 0.22, 1)
-metallic = 0.4
-roughness = 0.3
+metallic = 0.45
+roughness = 0.28
 emission_enabled = true
 emission = Color(0.45, 0.28, 0.04, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_bark_wood"]
+albedo_color = Color(0.48, 0.27, 0.12, 1)
+roughness = 0.75
+
+[sub_resource type="SphereMesh" id="SphereMesh_halo"]
+radius = 0.44
+height = 0.88
+
+[sub_resource type="ShaderMaterial" id="Mat_halo"]
+shader = ExtResource("3_energy")
+shader_parameter/energy_color = Color(0.95, 0.72, 0.22, 1)
+shader_parameter/opacity = 0.42
 
 [node name="PowerUpPickup_IronBark" type="Area3D"]
 collision_layer = 8
@@ -29,7 +51,16 @@ shape = SubResource("SphereShape_power")
 
 [node name="Visual" type="Node3D" parent="."]
 
-[node name="Core" type="MeshInstance3D" parent="Visual"]
-rotation_degrees = Vector3(25, 45, 15)
-mesh = SubResource("BoxMesh_shield")
-material_override = SubResource("Mat_ironbark")
+[node name="ShieldPlate" type="MeshInstance3D" parent="Visual"]
+rotation_degrees = Vector3(72, 0, 0)
+mesh = SubResource("CylinderMesh_shield")
+material_override = SubResource("Mat_bark_wood")
+
+[node name="GoldRim" type="MeshInstance3D" parent="Visual"]
+rotation_degrees = Vector3(72, 0, 0)
+mesh = SubResource("TorusMesh_rim")
+material_override = SubResource("Mat_bark_gold")
+
+[node name="Halo" type="MeshInstance3D" parent="Visual"]
+mesh = SubResource("SphereMesh_halo")
+material_override = SubResource("Mat_halo")

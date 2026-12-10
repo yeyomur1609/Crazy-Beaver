@@ -40,11 +40,11 @@ emission = Color(1, 0.25, 0.88, 1)
 emission_energy_multiplier = 3.4
 
 [sub_resource type="BoxShape3D" id="BoxShape_stomp"]
-size = Vector3(1.45, 0.4, 1.45)
+size = Vector3(1.65, 0.44, 1.65)
 
 [sub_resource type="CylinderShape3D" id="CylinderShape_damage"]
-height = 1.45
-radius = 1.05
+height = 1.56
+radius = 1.02
 
 [node name="NocturneSentinelBoss3D" type="CharacterBody3D"]
 collision_layer = 4
@@ -57,6 +57,7 @@ MaxHp = 4
 Phase2HpThreshold = 2
 DefeatScore = 3500
 AllowProjectileDamage = true
+AllowArmoredProjectileDamage = true
 StompBounceVelocity = 14.0
 StompHeightThreshold = 1.05
 HurtInvulnSeconds = 0.8
@@ -92,7 +93,7 @@ mesh = SubResource("SphereMesh_beacon")
 material_override = SubResource("Mat_beacon")
 
 [node name="StompArea" type="Area3D" parent="."]
-position = Vector3(0, 1.84, 0)
+position = Vector3(0, 1.74, 0)
 collision_layer = 8
 collision_mask = 2
 monitoring = true
@@ -110,3 +111,5 @@ monitorable = true
 [node name="CollisionShape3D" type="CollisionShape3D" parent="DamageArea"]
 position = Vector3(0, 0.78, 0)
 shape = SubResource("CylinderShape_damage")
+
+[node name="StompAudio" type="AudioStreamPlayer3D" parent="."]

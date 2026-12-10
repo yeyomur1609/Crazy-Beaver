@@ -1,6 +1,5 @@
 #nullable enable
 
-using System;
 using Beaver3D.Core;
 using Beaver3D.Data;
 using Godot;
@@ -8,11 +7,12 @@ using Godot;
 namespace Beaver3D.UI;
 
 /// <summary>
-/// Pantalla de carga asíncrona con banner estilo Super Mario Bros (Mundo-Nivel, pista y progreso real).
+/// Pantalla de carga asíncrona con banner estilo Super Mario Bros, color temático por mundo
+/// y barra suavizada sin saltos bruscos.
 /// </summary>
 public partial class LoadingScreenController : Control
 {
-    private const float MinimumShowcaseSeconds = 0.65f;
+    private const float MinimumShowcaseSeconds = 0.95f;
 
     [Export] public Label? WorldCodeLabel { get; set; }
     [Export] public Label? LevelTitleLabel { get; set; }
@@ -24,18 +24,19 @@ public partial class LoadingScreenController : Control
     private readonly Godot.Collections.Array _progressArray = new();
     private string _targetPath = string.Empty;
     private float _elapsed;
+    private float _displayedProgress;
     private bool _requestStarted;
     private bool _dispatched;
 
     public override void _Ready()
     {
         ProcessMode = ProcessModeEnum.Always;
-        WorldCodeLabel ??= FindNode<Label>("WorldCodeLabel");
-        LevelTitleLabel ??= FindNode<Label>("LevelTitleLabel");
-        HintLabel ??= FindNode<Label>("HintLabel");
-        CharacterBadgeLabel ??= FindNode<Label>("CharacterBadgeLabel");
-        ProgressBar ??= FindNode<ProgressBar>("ProgressBar");
-        PercentLabel ??= FindNode<Label>("PercentLabel");
+        WorldCodeLabel ??= UiNodeLookup.FindNode<Label>(this, "WorldCodeLabel");
+        LevelTitleLabel ??= UiNodeLookup.FindNode<Label>(this, "LevelTitleLabel");
+        HintLabel ??= UiNodeLookup.FindNode<Label>(this, "HintLabel");
+        CharacterBadgeLabel ??= UiNodeLookup.FindNode<Label>(this, "CharacterBadgeLabel");
+        ProgressBar ??= UiNodeLookup.FindNode<ProgressBar>(this, "ProgressBar");
+        PercentLabel ??= UiNodeLookup.FindNode<Label>(this, "PercentLabel");
 
         SceneLoader? loader = SceneLoader.Instance;
         if (loader == null || string.IsNullOrWhiteSpace(loader.PendingScenePath))
@@ -56,20 +57,23 @@ public partial class LoadingScreenController : Control
 
         if (LevelTitleLabel != null)
         {
-            LevelTitleLabel.Text = level != null ? level.Title : "Preparando escenario...";
+            string sub = level != null && !string.IsNullOrEmpty(level.Subtitle) ? $" — {level.Subtitle}" : string.Empty;
+            LevelTitleLabel.Text = level != null ? $"{level.Title}{sub}" : "Preparando escenario...";
         }
 
         if (HintLabel != null)
         {
             HintLabel.Text = level != null && !string.IsNullOrWhiteSpace(level.HintText)
                 ? level.HintText
-                : "Consejo: usa Shift izq. para hacer Dash y C para habilidades especiales.";
+                : "Consejo: usa Shift izq. para hacer Dash, C para ataque especial y R para tu reserva.";
         }
 
         if (CharacterBadgeLabel != null)
         {
-            CharacterBadgeLabel.Text = $"{ch?.DisplayName ?? "Castor"}  ×  {lives}";
+            CharacterBadgeLabel.Text = $"{ch?.DisplayName ?? "Castor"}   •   Vidas: {lives}";
         }
+
+        ApplyWorldAccentColor(level);
 
         if (!ResourceLoader.Exists(_targetPath))
         {
@@ -94,22 +98,25 @@ public partial class LoadingScreenController : Control
             return;
         }
 
-        _elapsed += (float)delta;
+        float dt = (float)delta;
+        _elapsed += dt;
         ResourceLoader.ThreadLoadStatus status = ResourceLoader.LoadThreadedGetStatus(_targetPath, _progressArray);
 
         float rawProgress = _progressArray.Count > 0 ? _progressArray[0].AsSingle() : 0f;
-        float visualProgress = status == ResourceLoader.ThreadLoadStatus.Loaded
+        float targetProgress = status == ResourceLoader.ThreadLoadStatus.Loaded
             ? Mathf.Clamp(_elapsed / MinimumShowcaseSeconds, 0f, 1f)
-            : Mathf.Min(rawProgress, Mathf.Clamp(_elapsed / MinimumShowcaseSeconds, 0f, 0.95f));
+            : Mathf.Min(rawProgress, 0.92f);
+
+        _displayedProgress = Mathf.MoveToward(_displayedProgress, targetProgress, dt * 1.8f);
 
         if (ProgressBar != null)
         {
-            ProgressBar.Value = visualProgress * 100f;
+            ProgressBar.Value = _displayedProgress * 100f;
         }
 
         if (PercentLabel != null)
         {
-            PercentLabel.Text = $"{Mathf.RoundToInt(visualProgress * 100f)}%";
+            PercentLabel.Text = $"{Mathf.RoundToInt(_displayedProgress * 100f)}%";
         }
 
         if (status == ResourceLoader.ThreadLoadStatus.Failed || status == ResourceLoader.ThreadLoadStatus.InvalidResource)
@@ -119,7 +126,7 @@ public partial class LoadingScreenController : Control
             return;
         }
 
-        if (status == ResourceLoader.ThreadLoadStatus.Loaded && _elapsed >= MinimumShowcaseSeconds)
+        if (status == ResourceLoader.ThreadLoadStatus.Loaded && _elapsed >= MinimumShowcaseSeconds && _displayedProgress >= 0.99f)
         {
             _dispatched = true;
             if (ResourceLoader.LoadThreadedGet(_targetPath) is PackedScene packed)
@@ -133,24 +140,30 @@ public partial class LoadingScreenController : Control
         }
     }
 
-    private T? FindNode<T>(string targetName) where T : Node => FindNodeRecursive<T>(this, targetName);
-
-    private static T? FindNodeRecursive<T>(Node root, string targetName) where T : Node
+    private void ApplyWorldAccentColor(LevelDefinition? level)
     {
-        foreach (Node child in root.GetChildren())
+        if (level == null || GameApp.Instance == null)
         {
-            if (child is T match && string.Equals(child.Name.ToString(), targetName, StringComparison.Ordinal))
-            {
-                return match;
-            }
-
-            T? nested = FindNodeRecursive<T>(child, targetName);
-            if (nested != null)
-            {
-                return nested;
-            }
+            return;
         }
 
-        return null;
+        WorldDefinition? world = GameApp.Instance.Catalog.GetWorld($"world_0{level.WorldIndex}");
+        if (world == null)
+        {
+            return;
+        }
+
+        if (WorldCodeLabel != null)
+        {
+            WorldCodeLabel.AddThemeColorOverride("font_color", world.ThemeColor.Lerp(Colors.White, 0.35f));
+        }
+
+        PanelContainer? card = UiNodeLookup.FindNode<PanelContainer>(this, "Card");
+        if (card != null && card.GetThemeStylebox("panel") is StyleBoxFlat panelStyle)
+        {
+            StyleBoxFlat tinted = (StyleBoxFlat)panelStyle.Duplicate();
+            tinted.BorderColor = world.ThemeColor.Lerp(Colors.White, 0.25f);
+            card.AddThemeStyleboxOverride("panel", tinted);
+        }
     }
 }

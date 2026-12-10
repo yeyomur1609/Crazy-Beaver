@@ -51,7 +51,7 @@ theme_override_constants/margin_bottom = 24
 
 [node name="MainVBox" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 12
 
 [node name="HeaderPanel" type="PanelContainer" parent="Margin/MainVBox"]
 layout_mode = 2
@@ -82,10 +82,16 @@ text = "SISTEMA DE RECOMPENSAS Y TIENDA"
 layout_mode = 2
 text = "Ranura 1"
 
-[node name="BackButton" type="Button" parent="Margin/MainVBox/HeaderPanel/HeaderMargin/HeaderRow"]
-custom_minimum_size = Vector2(140, 44)
+[node name="FeedbackLabel" type="Label" parent="Margin/MainVBox/HeaderPanel/HeaderMargin/HeaderRow/TitleBox"]
 layout_mode = 2
-text = "Volver"
+theme_override_colors/font_color = Color(0.58, 0.96, 0.62, 1)
+theme_override_font_sizes/font_size = 14
+text = ""
+
+[node name="BackButton" type="Button" parent="Margin/MainVBox/HeaderPanel/HeaderMargin/HeaderRow"]
+custom_minimum_size = Vector2(150, 44)
+layout_mode = 2
+text = "← Volver [Esc]"
 
 [node name="ListPanel" type="PanelContainer" parent="Margin/MainVBox"]
 layout_mode = 2
@@ -106,8 +112,3 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
-
-[node name="FeedbackLabel" type="Label" parent="Margin/MainVBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.55, 0.95, 0.6, 1)
-text = ""

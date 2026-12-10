@@ -38,7 +38,7 @@ shader = ExtResource("15_ice")
 shader = ExtResource("16_metal")
 
 [sub_resource type="BoxShape3D" id="BoxShape_entry"]
-size = Vector3(12, 4, 2)
+size = Vector3(24, 8, 3)
 
 [sub_resource type="BoxShape3D" id="BoxShape_gate"]
 size = Vector3(8, 4, 0.8)
@@ -82,6 +82,36 @@ use_collision = true
 size = Vector3(26, 1, 26)
 material = SubResource("Mat_ice")
 
+[node name="RinkCurbNorth" type="CSGBox3D" parent="Geometry"]
+position = Vector3(0, 0.7, -42.4)
+use_collision = true
+size = Vector3(27.6, 1.4, 0.8)
+material = SubResource("Mat_ice")
+
+[node name="RinkCurbWest" type="CSGBox3D" parent="Geometry"]
+position = Vector3(-13.4, 0.7, -29)
+use_collision = true
+size = Vector3(0.8, 1.4, 26)
+material = SubResource("Mat_ice")
+
+[node name="RinkCurbEast" type="CSGBox3D" parent="Geometry"]
+position = Vector3(13.4, 0.7, -29)
+use_collision = true
+size = Vector3(0.8, 1.4, 26)
+material = SubResource("Mat_ice")
+
+[node name="RinkCurbSouthW" type="CSGBox3D" parent="Geometry"]
+position = Vector3(-8.9, 0.7, -15.6)
+use_collision = true
+size = Vector3(9.8, 1.4, 0.8)
+material = SubResource("Mat_ice")
+
+[node name="RinkCurbSouthE" type="CSGBox3D" parent="Geometry"]
+position = Vector3(8.9, 0.7, -15.6)
+use_collision = true
+size = Vector3(9.8, 1.4, 0.8)
+material = SubResource("Mat_ice")
+
 [node name="IcePillarW" type="CSGBox3D" parent="Geometry"]
 position = Vector3(-9.5, 0.8, -38)
 use_collision = true
@@ -111,11 +141,11 @@ position = Vector3(13, 0, -18)
 [node name="ApproachObjects" type="Node3D" parent="."]
 
 [node name="QuestionFrostTail" parent="ApproachObjects" instance=ExtResource("8_qblock")]
-position = Vector3(-1.2, 2.8, -5)
+position = Vector3(-1.2, 2.3, -5)
 RewardScene = ExtResource("9_frost")
 
 [node name="QuestionIronReserve" parent="ApproachObjects" instance=ExtResource("8_qblock")]
-position = Vector3(1.2, 2.8, -5)
+position = Vector3(1.2, 2.3, -5)
 RewardScene = ExtResource("10_ironbark")
 
 [node name="Coin1" parent="ApproachObjects" instance=ExtResource("12_coin")]
@@ -125,7 +155,7 @@ position = Vector3(-1.5, 0.9, -9)
 position = Vector3(1.5, 0.9, -9)
 
 [node name="StarMedal0" parent="ApproachObjects" instance=ExtResource("11_star")]
-position = Vector3(0, 4.6, -5)
+position = Vector3(0, 3.7, -5)
 MedalIndex = 0
 
 [node name="StarMedal1" parent="ApproachObjects" instance=ExtResource("11_star")]
@@ -149,7 +179,7 @@ ArenaCameraDistance = 15.0
 position = Vector3(0, 0, -33)
 
 [node name="EntryTrigger" type="Area3D" parent="BossArena"]
-position = Vector3(0, 1.5, -18)
+position = Vector3(0, 2, -20)
 collision_layer = 8
 collision_mask = 2
 

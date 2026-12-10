@@ -32,6 +32,9 @@ ambient_light_source = 2
 ambient_light_color = Color(0.88, 0.95, 1, 1)
 ambient_light_energy = 0.72
 tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.72, 0.88, 0.96, 1)
+fog_density = 0.004
 
 [sub_resource type="ShaderMaterial" id="Mat_grass"]
 shader = ExtResource("16_grass")
@@ -113,7 +116,7 @@ position = Vector3(-4.8, 0, -76)
 [node name="Gameplay" type="Node3D" parent="."]
 
 [node name="QuestionIronBark" parent="Gameplay" instance=ExtResource("5_qblock")]
-position = Vector3(0, 2.8, -4)
+position = Vector3(0, 2.3, -4)
 RewardScene = ExtResource("6_ironbark")
 
 [node name="LogImpulse1" parent="Gameplay" instance=ExtResource("9_log")]
@@ -160,12 +163,12 @@ MoveOffset = Vector3(5, 0, 0)
 MoveSpeed = 3.0
 
 [node name="LogImpulseHigh" parent="Gameplay" instance=ExtResource("9_log")]
-position = Vector3(3.2, 0, -59.5)
+position = Vector3(4.2, 0, -59.5)
 Mode = 2
 ImpulseBounceVelocity = 14.5
 
 [node name="StarMedal2" parent="Gameplay" instance=ExtResource("8_star")]
-position = Vector3(3.2, 5.2, -59.5)
+position = Vector3(4.2, 4.8, -59.5)
 MedalIndex = 2
 
 [node name="EnemyEnd" parent="Gameplay" instance=ExtResource("11_enemy")]

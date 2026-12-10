@@ -63,7 +63,7 @@ public sealed class SaveManager
             return new SaveSlotSummary { SlotIndex = slotIndex, Exists = false };
         }
 
-        SaveData? loaded = TryLoadSlot(slotIndex, catalog, out bool wasCorrupt);
+        SaveData? loaded = TryLoadSlot(slotIndex, catalog, quarantineCorrupt: false, out bool wasCorrupt);
         if (loaded == null)
         {
             return new SaveSlotSummary { SlotIndex = slotIndex, Exists = true, IsCorrupt = wasCorrupt };
@@ -88,7 +88,7 @@ public sealed class SaveManager
     public SaveData LoadOrCreateSlot(int slotIndex, GameCatalog? catalog = null)
     {
         ValidateSlotIndex(slotIndex);
-        SaveData? loaded = TryLoadSlot(slotIndex, catalog, out _);
+        SaveData? loaded = TryLoadSlot(slotIndex, catalog, quarantineCorrupt: true, out _);
         return loaded ?? SaveData.CreateNew(slotIndex, catalog);
     }
 
@@ -141,7 +141,7 @@ public sealed class SaveManager
         return true;
     }
 
-    private SaveData? TryLoadSlot(int slotIndex, GameCatalog? catalog, out bool wasCorrupt)
+    private SaveData? TryLoadSlot(int slotIndex, GameCatalog? catalog, bool quarantineCorrupt, out bool wasCorrupt)
     {
         wasCorrupt = false;
         string primary = GetSlotPath(slotIndex);
@@ -155,19 +155,31 @@ public sealed class SaveManager
         if (primaryCorrupt)
         {
             wasCorrupt = true;
-            QuarantineCorruptFile(primary);
+            if (quarantineCorrupt)
+            {
+                QuarantineCorruptFile(primary);
+            }
         }
 
         if (TryDeserializeFile(backup, slotIndex, catalog, out SaveData? backupData, out bool backupCorrupt))
         {
             wasCorrupt = false;
+            if (quarantineCorrupt && backupData != null)
+            {
+                // Restore primary save file from valid backup so future saves rotate .bak cleanly
+                SaveSlot(backupData, catalog);
+            }
+
             return backupData;
         }
 
         if (backupCorrupt)
         {
             wasCorrupt = true;
-            QuarantineCorruptFile(backup);
+            if (quarantineCorrupt)
+            {
+                QuarantineCorruptFile(backup);
+            }
         }
 
         return null;
@@ -213,7 +225,7 @@ public sealed class SaveManager
     private static void Sanitize(SaveData data, GameCatalog? catalog)
     {
         data.SchemaVersion = SaveData.CurrentSchemaVersion;
-        data.Lives = Mathf.Clamp(data.Lives, SaveData.DefaultInitialLives, 99);
+        data.Lives = data.Lives < 1 ? SaveData.DefaultInitialLives : Mathf.Clamp(data.Lives, 1, 99);
         data.TotalCoins = Mathf.Max(0, data.TotalCoins);
         data.TotalScore = Mathf.Max(0, data.TotalScore);
         data.PlayTimeSeconds = Math.Max(0.0, data.PlayTimeSeconds);
@@ -225,36 +237,30 @@ public sealed class SaveManager
         data.LevelBestScores ??= new Dictionary<string, int>(StringComparer.Ordinal);
         data.LevelStarMedals ??= new Dictionary<string, bool[]>(StringComparer.Ordinal);
 
-        string fallbackCharacter = catalog != null && catalog.Characters.Count > 0
-            ? catalog.Characters[0].CharacterId
-            : "beaver";
+        string fallbackCharacter = catalog?.GetDefaultCharacter()?.CharacterId ?? "beaver";
         if (!data.UnlockedCharacterIds.Contains(fallbackCharacter))
         {
             data.UnlockedCharacterIds.Add(fallbackCharacter);
         }
 
-        if (catalog != null && catalog.GetCharacter(data.SelectedCharacterId) == null)
-        {
-            data.SelectedCharacterId = fallbackCharacter;
-        }
-        else if (string.IsNullOrWhiteSpace(data.SelectedCharacterId))
+        CharacterDefinition? resolvedChar = catalog?.GetCharacter(data.SelectedCharacterId);
+        if (string.IsNullOrWhiteSpace(data.SelectedCharacterId)
+            || (catalog != null && resolvedChar == null)
+            || (resolvedChar != null && !string.IsNullOrEmpty(resolvedChar.UnlockRewardId) && !data.UnlockedCharacterIds.Contains(resolvedChar.CharacterId)))
         {
             data.SelectedCharacterId = fallbackCharacter;
         }
 
-        string fallbackWorld = catalog != null && catalog.Worlds.Count > 0
-            ? catalog.Worlds[0].WorldId
-            : "world_01";
+        string fallbackWorld = catalog?.GetDefaultWorld()?.WorldId ?? "world_01";
         if (!data.UnlockedWorldIds.Contains(fallbackWorld))
         {
             data.UnlockedWorldIds.Add(fallbackWorld);
         }
 
-        if (catalog != null && catalog.GetWorld(data.CurrentWorldId) == null)
-        {
-            data.CurrentWorldId = fallbackWorld;
-        }
-        else if (string.IsNullOrWhiteSpace(data.CurrentWorldId))
+        WorldDefinition? resolvedWorld = catalog?.GetWorld(data.CurrentWorldId);
+        if (string.IsNullOrWhiteSpace(data.CurrentWorldId)
+            || (catalog != null && resolvedWorld == null)
+            || (resolvedWorld != null && !string.IsNullOrEmpty(resolvedWorld.UnlockRequirementWorldId) && !data.UnlockedWorldIds.Contains(resolvedWorld.WorldId)))
         {
             data.CurrentWorldId = fallbackWorld;
         }
@@ -274,13 +280,14 @@ public sealed class SaveManager
 
         foreach (string key in new List<string>(data.LevelStarMedals.Keys))
         {
+            int expectedCount = Math.Max(1, catalog?.GetLevel(key)?.StarMedalCount ?? 3);
             bool[] current = data.LevelStarMedals[key];
-            if (current == null || current.Length != 3)
+            if (current == null || current.Length != expectedCount)
             {
-                bool[] fixedArray = new bool[3];
+                bool[] fixedArray = new bool[expectedCount];
                 if (current != null)
                 {
-                    Array.Copy(current, fixedArray, Math.Min(3, current.Length));
+                    Array.Copy(current, fixedArray, Math.Min(expectedCount, current.Length));
                 }
 
                 data.LevelStarMedals[key] = fixedArray;

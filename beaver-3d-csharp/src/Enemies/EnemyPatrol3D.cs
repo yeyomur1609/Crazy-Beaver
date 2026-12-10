@@ -1,5 +1,6 @@
 #nullable enable
 
+using System.Collections.Generic;
 using Beaver3D.Core;
 using Beaver3D.Player;
 using Godot;
@@ -7,8 +8,8 @@ using Godot;
 namespace Beaver3D.Enemies;
 
 /// <summary>
-/// Enemigo 3D de patrulla. Incluye protección contra pisotones laterales,
-/// bloqueo tras fin de nivel y soporte de congelamiento temporal por Cola Glacial.
+/// Enemigo patrullero 3D con detección de paredes y bordes, aplastamiento con polling justo,
+/// y estado congelado utilizable como bloque/escalón sólido sin corromper materiales originales.
 /// </summary>
 #if GODOT4_1_OR_GREATER
 [GlobalClass]
@@ -16,61 +17,64 @@ namespace Beaver3D.Enemies;
 public partial class EnemyPatrol3D : CharacterBody3D
 {
     private const float WallTurnCooldownSeconds = 0.25f;
+    private const float FreezeThawWarningSeconds = 0.6f;
 
     [Signal]
-    public delegate void DefeatedEventHandler(Node3D stomper, int scoreAwarded);
+    public delegate void DefeatedEventHandler(Node3D? stomper, int scoreAwarded);
 
     [Signal]
-    public delegate void PlayerDamagedEventHandler(Node3D player);
+    public delegate void PlayerDamagedEventHandler(Node3D? player);
 
     [ExportGroup("Patrol")]
-    [Export(PropertyHint.Range, "0.5,20.0,0.1")] public float MoveSpeed { get; set; } = 2.5f;
-    [Export(PropertyHint.Range, "0.5,50.0,0.5")] public float PatrolDistance { get; set; } = 4.0f;
-    [Export] public bool CenterPatrolOnSpawn { get; set; } = true;
     [Export] public Node3D? PatrolPointA { get; set; }
     [Export] public Node3D? PatrolPointB { get; set; }
-    [Export(PropertyHint.Range, "0.0,5.0,0.05")] public float TurnPauseSeconds { get; set; }
-    [Export(PropertyHint.Range, "1.0,25.0,0.5")] public float TurnSmoothSpeed { get; set; } = 10f;
+    [Export(PropertyHint.Range, "0.5,40.0,0.5")] public float PatrolDistance { get; set; } = 4.0f;
+    [Export] public bool CenterPatrolOnSpawn { get; set; } = true;
+    [Export(PropertyHint.Range, "0.5,20.0,0.25")] public float MoveSpeed { get; set; } = 2.5f;
+    [Export(PropertyHint.Range, "0.0,3.0,0.05")] public float TurnPauseSeconds { get; set; } = 0.16f;
+    [Export(PropertyHint.Range, "1.0,30.0,0.5")] public float TurnSmoothSpeed { get; set; } = 10.0f;
     [Export] public bool TurnOnWall { get; set; } = true;
-    [Export(PropertyHint.Range, "0.0,60.0,0.5")] public float GravityOverride { get; set; }
 
     [ExportGroup("Combat")]
     [Export] public Area3D? StompArea { get; set; }
     [Export] public Area3D? DamageArea { get; set; }
     [Export(PropertyHint.Range, "2.0,30.0,0.5")] public float StompBounceVelocity { get; set; } = 11.0f;
-    [Export(PropertyHint.Range, "0.05,2.0,0.05")] public float StompHeightThreshold { get; set; } = 0.60f;
-    [Export(PropertyHint.Range, "-5.0,2.0,0.05")] public float StompMaxPlayerVelocityY { get; set; } = 0.15f;
-    [Export(PropertyHint.Range, "0,10000,10")] public int DefeatScore { get; set; } = 200;
+    [Export(PropertyHint.Range, "-0.5,3.0,0.05")] public float StompHeightThreshold { get; set; } = 0.6f;
+    [Export(PropertyHint.Range, "-5.0,5.0,0.1")] public float StompMaxPlayerVelocityY { get; set; } = 0.2f;
+    [Export(PropertyHint.Range, "0,10000,50")] public int DefeatScore { get; set; } = 200;
     [Export(PropertyHint.Range, "0.1,3.0,0.05")] public float PlayerHitCooldown { get; set; } = 0.6f;
-    [Export(PropertyHint.Range, "0.05,0.6,0.01")] public float SquashDuration { get; set; } = 0.16f;
 
-    [ExportGroup("Visuals & Audio")]
+    [ExportGroup("Feedback")]
+    [Export(PropertyHint.Range, "0.0,1.0,0.02")] public float SquashDuration { get; set; } = 0.16f;
     [Export] public Node3D? VisualNode { get; set; }
     [Export] public AudioStreamPlayer3D? StompAudio { get; set; }
 
+    private readonly Dictionary<MeshInstance3D, Material?> _originalMaterials = new();
     private Vector3 _pointAWorld;
     private Vector3 _pointBWorld;
     private bool _movingToB = true;
-    private float _gravity;
     private float _turnPauseTimer;
-    private float _wallTurnCooldownTimer;
     private float _damageCooldownTimer;
+    private float _wallTurnCooldownTimer;
     private float _freezeTimer;
+    private bool _isFrozenVisual;
+    private uint _initialLayer = 4u;
+    private float _gravity = 24.5f;
     private bool _isDefeated;
     private bool _cleanupQueued;
 
     public override void _Ready()
     {
-        _gravity = GravityOverride > 0f
-            ? GravityOverride
-            : ProjectSettings.GetSetting("physics/3d/default_gravity").AsSingle();
-
-        ResetPatrolBounds();
+        float projectGravity = ProjectSettings.GetSetting("physics/3d/default_gravity").AsSingle();
+        _gravity = projectGravity > 0.1f ? projectGravity : 24.5f;
+        _initialLayer = CollisionLayer;
 
         StompArea ??= GetNodeOrNull<Area3D>("StompArea");
         DamageArea ??= GetNodeOrNull<Area3D>("DamageArea");
         VisualNode ??= GetNodeOrNull<Node3D>("Visual");
         StompAudio ??= GetNodeOrNull<AudioStreamPlayer3D>("StompAudio");
+
+        CacheVisualMaterials(VisualNode);
 
         if (StompArea != null)
         {
@@ -81,6 +85,8 @@ public partial class EnemyPatrol3D : CharacterBody3D
         {
             DamageArea.BodyEntered += OnDamageAreaBodyEntered;
         }
+
+        ResetPatrolBounds();
     }
 
     public override void _ExitTree()
@@ -96,7 +102,7 @@ public partial class EnemyPatrol3D : CharacterBody3D
         }
     }
 
-    public bool DefeatByPowerAttack(Node3D source)
+    public bool DefeatByPowerAttack(Node3D? source)
     {
         if (_isDefeated || IsLevelBlocked())
         {
@@ -115,7 +121,12 @@ public partial class EnemyPatrol3D : CharacterBody3D
         }
 
         _freezeTimer = Mathf.Max(_freezeTimer, seconds);
-        ApplyFreezeVisual(VisualNode, true);
+        if (!_isFrozenVisual)
+        {
+            _isFrozenVisual = true;
+            CollisionLayer = 1u; // Acts as solid stepping terrain for players
+            ApplyFreezeVisual(true);
+        }
     }
 
     public void ResetPatrolBounds()
@@ -151,6 +162,12 @@ public partial class EnemyPatrol3D : CharacterBody3D
             return;
         }
 
+        if (GlobalPosition.Y < -35f)
+        {
+            FinalizeCleanup();
+            return;
+        }
+
         float dt = (float)delta;
         _damageCooldownTimer = Mathf.Max(0f, _damageCooldownTimer - dt);
         _wallTurnCooldownTimer = Mathf.Max(0f, _wallTurnCooldownTimer - dt);
@@ -158,13 +175,21 @@ public partial class EnemyPatrol3D : CharacterBody3D
         if (_freezeTimer > 0f)
         {
             _freezeTimer = Mathf.Max(0f, _freezeTimer - dt);
+            UpdateThawPulse();
             if (_freezeTimer <= 0f)
             {
-                ApplyFreezeVisual(VisualNode, false);
+                _isFrozenVisual = false;
+                CollisionLayer = _initialLayer;
+                ApplyFreezeVisual(false);
+                if (IsInstanceValid(VisualNode) && VisualNode != null)
+                {
+                    VisualNode.Position = Vector3.Zero;
+                }
             }
 
             Velocity = new Vector3(0f, IsOnFloor() ? 0f : Velocity.Y - _gravity * dt, 0f);
             MoveAndSlide();
+            PollCombatOverlaps();
             return;
         }
 
@@ -204,9 +229,19 @@ public partial class EnemyPatrol3D : CharacterBody3D
             else
             {
                 moveDir = horizontalToTarget.Normalized();
-                velocity.X = moveDir.X * MoveSpeed;
-                velocity.Z = moveDir.Z * MoveSpeed;
-                RotateTowardWorldDirection(moveDir, dt);
+                if (_wallTurnCooldownTimer <= 0f && IsOnFloor() && !HasFloorAhead(moveDir))
+                {
+                    ReversePatrolDirection();
+                    _wallTurnCooldownTimer = WallTurnCooldownSeconds;
+                    velocity.X = 0f;
+                    velocity.Z = 0f;
+                }
+                else
+                {
+                    velocity.X = moveDir.X * MoveSpeed;
+                    velocity.Z = moveDir.Z * MoveSpeed;
+                    RotateTowardWorldDirection(moveDir, dt);
+                }
             }
         }
 
@@ -219,6 +254,68 @@ public partial class EnemyPatrol3D : CharacterBody3D
             ReversePatrolDirection();
             _wallTurnCooldownTimer = WallTurnCooldownSeconds;
         }
+
+        PollCombatOverlaps();
+    }
+
+    private void PollCombatOverlaps()
+    {
+        if (_isDefeated || IsLevelBlocked())
+        {
+            return;
+        }
+
+        if (IsInstanceValid(StompArea) && StompArea != null)
+        {
+            foreach (Node3D body in StompArea.GetOverlappingBodies())
+            {
+                if (body is PlayerController3D && IsStompContact(body))
+                {
+                    if (_freezeTimer > 0f)
+                    {
+                        if (body is PlayerController3D frozenRider)
+                        {
+                            frozenRider.ApplyBounce(StompBounceVelocity);
+                            return;
+                        }
+                    }
+
+                    Defeat(body, applyBounce: true);
+                    return;
+                }
+            }
+        }
+
+        if (IsInstanceValid(DamageArea) && DamageArea != null)
+        {
+            foreach (Node3D body in DamageArea.GetOverlappingBodies())
+            {
+                if (body is PlayerController3D player)
+                {
+                    ResolveDamageAreaPlayer(player);
+                    if (_isDefeated)
+                    {
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
+    private bool HasFloorAhead(Vector3 moveDir)
+    {
+        PhysicsDirectSpaceState3D? space = GetWorld3D()?.DirectSpaceState;
+        if (space == null)
+        {
+            return true;
+        }
+
+        Vector3 start = GlobalPosition + moveDir * 0.6f + Vector3.Up * 0.35f;
+        Vector3 end = start + Vector3.Down * 1.0f;
+        PhysicsRayQueryParameters3D query = PhysicsRayQueryParameters3D.Create(start, end, 1u);
+        query.CollideWithBodies = true;
+        query.CollideWithAreas = false;
+        return space.IntersectRay(query).Count > 0;
     }
 
     private void ReversePatrolDirection()
@@ -237,7 +334,7 @@ public partial class EnemyPatrol3D : CharacterBody3D
 
     private void OnStompAreaBodyEntered(Node3D body)
     {
-        if (_isDefeated || !body.IsInGroup("player") || IsLevelBlocked())
+        if (_isDefeated || body is not PlayerController3D player || IsLevelBlocked())
         {
             return;
         }
@@ -247,23 +344,48 @@ public partial class EnemyPatrol3D : CharacterBody3D
             return;
         }
 
+        if (_freezeTimer > 0f)
+        {
+            player.ApplyBounce(StompBounceVelocity);
+            return;
+        }
+
         Defeat(body, applyBounce: true);
     }
 
     private void OnDamageAreaBodyEntered(Node3D body)
     {
-        if (_isDefeated || !body.IsInGroup("player") || IsLevelBlocked())
+        if (_isDefeated || body is not PlayerController3D player || IsLevelBlocked())
         {
             return;
         }
 
-        if (_freezeTimer > 0f || IsStompContact(body))
+        ResolveDamageAreaPlayer(player);
+    }
+
+    private void ResolveDamageAreaPlayer(PlayerController3D player)
+    {
+        if (_freezeTimer > 0f)
         {
-            Defeat(body, applyBounce: true);
+            if (IsStompContact(player))
+            {
+                player.ApplyBounce(StompBounceVelocity);
+            }
+            else if (player.CanBreakOnDash)
+            {
+                Defeat(player, applyBounce: false);
+            }
+
             return;
         }
 
-        DamagePlayer(body);
+        if (IsStompContact(player))
+        {
+            Defeat(player, applyBounce: true);
+            return;
+        }
+
+        DamagePlayer(player);
     }
 
     private bool HitBlockingWorldWall(Vector3 moveDir)
@@ -308,7 +430,7 @@ public partial class EnemyPatrol3D : CharacterBody3D
             && (level.IsLevelComplete || level.IsPaused || level.IsGameOver);
     }
 
-    private void Defeat(Node3D source, bool applyBounce)
+    private void Defeat(Node3D? source, bool applyBounce)
     {
         if (_isDefeated)
         {
@@ -319,7 +441,7 @@ public partial class EnemyPatrol3D : CharacterBody3D
         Velocity = Vector3.Zero;
         DisableCombatDeferred();
 
-        if (applyBounce)
+        if (applyBounce && source != null)
         {
             if (source is PlayerController3D p)
             {
@@ -336,7 +458,7 @@ public partial class EnemyPatrol3D : CharacterBody3D
             level.CallDeferred(LevelController.MethodName.RegisterEnemyDefeat, DefeatScore);
         }
 
-        EmitSignal(SignalName.Defeated, source, DefeatScore);
+        EmitSignal(SignalName.Defeated, source!, DefeatScore);
 
         if (IsInstanceValid(StompAudio) && StompAudio != null && StompAudio.Stream != null)
         {
@@ -356,9 +478,9 @@ public partial class EnemyPatrol3D : CharacterBody3D
         }
     }
 
-    private void DamagePlayer(Node3D player)
+    private void DamagePlayer(PlayerController3D player)
     {
-        if (_isDefeated || _damageCooldownTimer > 0f)
+        if (_isDefeated || _damageCooldownTimer > 0f || (player.PowerUpHandler != null && player.PowerUpHandler.IsInvulnerable))
         {
             return;
         }
@@ -392,28 +514,11 @@ public partial class EnemyPatrol3D : CharacterBody3D
         }
     }
 
-    private static void ApplyFreezeVisual(Node? node, bool frozen)
+    private void CacheVisualMaterials(Node? node)
     {
-        if (node is MeshInstance3D mesh)
+        if (node is MeshInstance3D mesh && !_originalMaterials.ContainsKey(mesh))
         {
-            if (frozen)
-            {
-                StandardMaterial3D iceMat = new()
-                {
-                    AlbedoColor = new Color(0.55f, 0.88f, 1.0f, 1.0f),
-                    EmissionEnabled = true,
-                    Emission = new Color(0.2f, 0.55f, 0.8f, 1.0f),
-                    Roughness = 0.2f
-                };
-                mesh.SetMeta("pre_freeze_override", mesh.MaterialOverride!);
-                mesh.MaterialOverride = iceMat;
-            }
-            else if (mesh.HasMeta("pre_freeze_override"))
-            {
-                Variant prev = mesh.GetMeta("pre_freeze_override");
-                mesh.MaterialOverride = prev.Obj as Material;
-                mesh.RemoveMeta("pre_freeze_override");
-            }
+            _originalMaterials[mesh] = mesh.MaterialOverride;
         }
 
         if (node == null)
@@ -423,7 +528,42 @@ public partial class EnemyPatrol3D : CharacterBody3D
 
         foreach (Node child in node.GetChildren())
         {
-            ApplyFreezeVisual(child, frozen);
+            CacheVisualMaterials(child);
+        }
+    }
+
+    private void ApplyFreezeVisual(bool frozen)
+    {
+        StandardMaterial3D? iceMat = frozen
+            ? new StandardMaterial3D
+            {
+                AlbedoColor = new Color(0.52f, 0.88f, 1.0f, 1.0f),
+                EmissionEnabled = true,
+                Emission = new Color(0.20f, 0.55f, 0.82f, 1.0f),
+                Roughness = 0.2f
+            }
+            : null;
+
+        foreach (KeyValuePair<MeshInstance3D, Material?> entry in _originalMaterials)
+        {
+            if (IsInstanceValid(entry.Key))
+            {
+                entry.Key.MaterialOverride = frozen ? iceMat : entry.Value;
+            }
+        }
+    }
+
+    private void UpdateThawPulse()
+    {
+        if (!IsInstanceValid(VisualNode) || VisualNode == null)
+        {
+            return;
+        }
+
+        if (_freezeTimer <= FreezeThawWarningSeconds)
+        {
+            float jitter = Mathf.Sin(_freezeTimer * 48f) * 0.06f;
+            VisualNode.Position = new Vector3(jitter, 0f, 0f);
         }
     }
 }

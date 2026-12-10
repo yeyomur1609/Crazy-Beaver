@@ -15,6 +15,8 @@ namespace Beaver3D.Player;
 #endif
 public partial class PlayerController3D : CharacterBody3D
 {
+    private const float FastBreakHorizontalSpeed = 6.8f;
+
     private static readonly StringName PlayerGroup = "player";
     private static readonly StringName TryHitFromBelowMethod = "TryHitFromBelow";
 
@@ -29,10 +31,16 @@ public partial class PlayerController3D : CharacterBody3D
     public delegate void JumpedEventHandler();
 
     [Signal]
+    public delegate void LandedEventHandler(float impactSpeed);
+
+    [Signal]
     public delegate void DashedEventHandler(Vector3 direction);
 
     [Signal]
     public delegate void BouncedEventHandler(float bounceVelocity);
+
+    [Signal]
+    public delegate void KnockedBackEventHandler();
 
     [ExportGroup("Character Fallback")]
     [Export] public CharacterDefinition? FallbackCharacter { get; set; }
@@ -71,6 +79,7 @@ public partial class PlayerController3D : CharacterBody3D
     private Vector3 _facingDirection = Vector3.Forward;
     private Vector3 _dashDirection = Vector3.Forward;
     private bool _wasDashing;
+    private bool _wasOnFloor;
     private bool _airDashUsed;
     private bool _canCutJump;
     private bool _hasPendingBounce;
@@ -82,7 +91,28 @@ public partial class PlayerController3D : CharacterBody3D
     public Vector3 FacingDirection => _facingDirection;
     public bool ControlEnabled => _controlEnabled;
     public bool CanBreakBlocks => PowerUpHandler != null && PowerUpHandler.CanBreakHardBlocks;
-    public bool CanBreakOnDash => IsDashing || (PowerUpHandler != null && PowerUpHandler.CanBreakOnDash && IsDashing);
+    public bool CanBreakOnDash
+    {
+        get
+        {
+            if (IsDashing)
+            {
+                return true;
+            }
+
+            if (PowerUpHandler != null && PowerUpHandler.CanBreakOnDash)
+            {
+                float horizSpeedSq = Velocity.X * Velocity.X + Velocity.Z * Velocity.Z;
+                return horizSpeedSq >= FastBreakHorizontalSpeed * FastBreakHorizontalSpeed;
+            }
+
+            return false;
+        }
+    }
+
+    public bool IsGliding
+        => !IsOnFloor() && Velocity.Y < -0.5f && (FallGravityMultiplier * (PowerUpHandler?.FallGravityMultiplier ?? 1.0f)) < 1.25f;
+
     public float ImpulseMultiplier => PowerUpHandler?.ImpulseBounceMultiplier ?? 1.0f;
     public CharacterDefinition? ActiveCharacter => _activeCharacter;
 
@@ -103,6 +133,7 @@ public partial class PlayerController3D : CharacterBody3D
 
         ApplyCharacterDefinition();
         ValidateRequiredInputActions();
+        _wasOnFloor = IsOnFloor();
     }
 
     public override void _PhysicsProcess(double delta)
@@ -170,10 +201,19 @@ public partial class PlayerController3D : CharacterBody3D
             }
         }
 
+        float preSlideVelY = velocity.Y;
         Velocity = velocity;
         MoveAndSlide();
 
-        if (IsOnFloor() && Velocity.Y <= 0f)
+        bool onFloor = IsOnFloor();
+        if (onFloor && !_wasOnFloor && preSlideVelY < -2.0f)
+        {
+            EmitSignal(SignalName.Landed, Mathf.Abs(preSlideVelY));
+        }
+
+        _wasOnFloor = onFloor;
+
+        if (onFloor && Velocity.Y <= 0f)
         {
             _coyoteTimer = CoyoteTime;
             _airDashUsed = false;
@@ -212,11 +252,12 @@ public partial class PlayerController3D : CharacterBody3D
         _wasDashing = false;
         _hasPendingBounce = false;
         Velocity = impulse;
+        EmitSignal(SignalName.KnockedBack);
     }
 
     public void CancelUpwardVelocityOnCeilingBump()
     {
-        if (Velocity.Y > 0f)
+        if (Velocity.Y > -1.5f)
         {
             Velocity = new Vector3(Velocity.X, -1.5f, Velocity.Z);
         }
@@ -241,19 +282,42 @@ public partial class PlayerController3D : CharacterBody3D
         Velocity = new Vector3(0f, Mathf.Min(Velocity.Y, 0f), 0f);
     }
 
-    public void OnRespawned(Vector3 spawnPosition)
+    public void OnRespawned(Vector3 spawnPosition) => OnRespawned(spawnPosition, null);
+
+    public void OnRespawned(Vector3 spawnPosition, Vector3? facingDirection)
     {
         GlobalPosition = spawnPosition;
         Velocity = Vector3.Zero;
         _dashTimer = 0f;
         _dashCooldownTimer = 0f;
         _wasDashing = false;
+        _wasOnFloor = false;
         _coyoteTimer = 0f;
         _jumpBufferTimer = 0f;
         _hasPendingBounce = false;
         _pendingBounceVelocity = 0f;
         _canCutJump = false;
         _airDashUsed = false;
+
+        if (facingDirection.HasValue && facingDirection.Value.LengthSquared() > 0.001f)
+        {
+            Vector3 flat = new(facingDirection.Value.X, 0f, facingDirection.Value.Z);
+            if (flat.LengthSquared() > 0.001f)
+            {
+                _facingDirection = flat.Normalized();
+                if (IsInstanceValid(VisualNode) && VisualNode != null)
+                {
+                    float targetLocalYaw = Mathf.Atan2(-_facingDirection.X, -_facingDirection.Z) - GlobalRotation.Y;
+                    VisualNode.Rotation = new Vector3(0f, targetLocalYaw, 0f);
+                }
+            }
+        }
+
+        if (VisualNode is PlayerVisualAnimator3D animator)
+        {
+            animator.ResetPose();
+        }
+
 #if GODOT4_3_OR_GREATER
         ResetPhysicsInterpolation();
 #endif
@@ -311,6 +375,12 @@ public partial class PlayerController3D : CharacterBody3D
                 boundRig = VisualNode.GetNodeOrNull<CharacterRig3D>("PlaceholderVisual");
             }
 
+            if (boundRig == null)
+            {
+                boundRig = CreateFallbackRig();
+                VisualNode.AddChild(boundRig);
+            }
+
             if (VisualNode is PlayerVisualAnimator3D animator)
             {
                 animator.Bind(this, PowerUpHandler, boundRig);
@@ -318,6 +388,22 @@ public partial class PlayerController3D : CharacterBody3D
         }
 
         PowerUpHandler?.Initialize(this, boundRig);
+    }
+
+    private static CharacterRig3D CreateFallbackRig()
+    {
+        CharacterRig3D rig = new() { Name = "FallbackRig" };
+        Node3D pivot = new() { Name = "BodyPivot" };
+        MeshInstance3D body = new()
+        {
+            Position = new Vector3(0f, 0.58f, 0f),
+            Mesh = new CapsuleMesh { Radius = 0.35f, Height = 1.1f },
+            MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.56f, 0.34f, 0.18f) }
+        };
+        pivot.AddChild(body);
+        rig.AddChild(pivot);
+        rig.BodyPivot = pivot;
+        return rig;
     }
 
     private void UpdateTimersBeforeMove(float dt)

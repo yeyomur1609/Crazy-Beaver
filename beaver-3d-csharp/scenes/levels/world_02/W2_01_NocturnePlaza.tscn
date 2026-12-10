@@ -42,8 +42,8 @@ shader = ExtResource("19_stone")
 
 [sub_resource type="ShaderMaterial" id="Mat_canal"]
 shader = ExtResource("20_river")
-shader_parameter/water_deep = Color(0.03, 0.06, 0.14, 1)
-shader_parameter/water_shallow = Color(0.08, 0.19, 0.3, 1)
+shader_parameter/river_deep = Color(0.03, 0.06, 0.14, 1)
+shader_parameter/river_shallow = Color(0.08, 0.19, 0.3, 1)
 shader_parameter/shimmer_color = Color(0.45, 0.72, 1, 1)
 
 [node name="W2_01_NocturnePlaza" type="Node3D"]
@@ -87,6 +87,12 @@ use_collision = true
 size = Vector3(12, 1, 18)
 material = SubResource("Mat_stone")
 
+[node name="GoalStep" type="CSGBox3D" parent="Geometry"]
+position = Vector3(0, 0.7, -72.5)
+use_collision = true
+size = Vector3(3.5, 1.4, 3.0)
+material = SubResource("Mat_stone")
+
 [node name="SpiritCourtyardFloor" type="CSGBox3D" parent="Geometry"]
 position = Vector3(40, -0.5, -35)
 use_collision = true
@@ -115,17 +121,17 @@ position = Vector3(48, -1, -43)
 [node name="Gameplay" type="Node3D" parent="."]
 
 [node name="QuestionSpirit" parent="Gameplay" instance=ExtResource("5_qblock")]
-position = Vector3(0, 2.8, -5)
+position = Vector3(0, 2.3, -5)
 RewardScene = ExtResource("6_spirit")
 
 [node name="Brick1" parent="Gameplay" instance=ExtResource("9_brick")]
-position = Vector3(-1.15, 2.8, -29)
+position = Vector3(-1.15, 2.3, -29)
 
 [node name="Brick2" parent="Gameplay" instance=ExtResource("9_brick")]
-position = Vector3(0, 2.8, -29)
+position = Vector3(0, 2.3, -29)
 
 [node name="Brick3" parent="Gameplay" instance=ExtResource("9_brick")]
-position = Vector3(1.15, 2.8, -29)
+position = Vector3(1.15, 2.3, -29)
 
 [node name="LogMoving" parent="Gameplay" instance=ExtResource("10_log")]
 position = Vector3(-2.5, 0, -21)
@@ -155,7 +161,8 @@ position = Vector3(4.5, 0, -12.5)
 DestinationMarkerPath = NodePath("../RiftGateCourtyard/Arrival")
 
 [node name="RiftGateCourtyard" parent="Gameplay" instance=ExtResource("16_rift")]
-position = Vector3(40, 0, -40)
+position = Vector3(40, 0, -40.5)
+rotation_degrees = Vector3(0, 180, 0)
 DestinationMarkerPath = NodePath("../RiftGatePlaza/Arrival")
 
 [node name="StarMedal0" parent="Gameplay" instance=ExtResource("8_star")]

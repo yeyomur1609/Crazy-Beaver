@@ -43,7 +43,7 @@ bottom_radius = 0.34
 height = 0.12
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_card"]
-bg_color = Color(0.06, 0.09, 0.16, 0.86)
+bg_color = Color(0.06, 0.09, 0.16, 0.88)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
@@ -55,6 +55,10 @@ corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_slot"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
 bg_color = Color(0.11, 0.15, 0.25, 0.94)
 border_width_left = 2
 border_width_top = 2
@@ -79,7 +83,9 @@ FeedbackLabel = NodePath("SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/S
 PlayButton = NodePath("SafeMargin/MainLayout/Columns/MenuPanel/MenuMargin/MenuVBox/PlayButton")
 RewardsButton = NodePath("SafeMargin/MainLayout/Columns/MenuPanel/MenuMargin/MenuVBox/RewardsButton")
 QuitButton = NodePath("SafeMargin/MainLayout/Columns/MenuPanel/MenuMargin/MenuVBox/QuitButton")
+MenuPanel = NodePath("SafeMargin/MainLayout/Columns/MenuPanel")
 SlotsPanel = NodePath("SafeMargin/MainLayout/Columns/SlotsPanel")
+CloseSlotsButton = NodePath("SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox/SlotsHeaderRow/CloseSlotsButton")
 
 [node name="SubViewportContainer" type="SubViewportContainer" parent="."]
 layout_mode = 1
@@ -139,13 +145,13 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/margin_left = 48
-theme_override_constants/margin_top = 36
+theme_override_constants/margin_top = 34
 theme_override_constants/margin_right = 48
-theme_override_constants/margin_bottom = 36
+theme_override_constants/margin_bottom = 32
 
 [node name="MainLayout" type="VBoxContainer" parent="SafeMargin"]
 layout_mode = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 22
 
 [node name="BannerBox" type="VBoxContainer" parent="SafeMargin/MainLayout"]
 layout_mode = 2
@@ -167,7 +173,7 @@ theme_override_colors/font_shadow_color = Color(0.06, 0.08, 0.14, 0.9)
 theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 2
 theme_override_font_sizes/font_size = 20
-text = "3 Mundos  •  Boss Fights  •  Power-Ups por Mundo  •  Personajes y Trofeos"
+text = "3 Mundos  •  Combates contra Jefes  •  Power-Ups por Mundo  •  Personajes y Trofeos"
 
 [node name="Columns" type="HBoxContainer" parent="SafeMargin/MainLayout"]
 layout_mode = 2
@@ -175,7 +181,7 @@ size_flags_vertical = 3
 theme_override_constants/separation = 28
 
 [node name="MenuPanel" type="PanelContainer" parent="SafeMargin/MainLayout/Columns"]
-custom_minimum_size = Vector2(320, 0)
+custom_minimum_size = Vector2(330, 0)
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_styles/panel = SubResource("StyleBox_card")
@@ -218,7 +224,7 @@ text = "SALIR"
 
 [node name="SlotsPanel" type="PanelContainer" parent="SafeMargin/MainLayout/Columns"]
 visible = false
-custom_minimum_size = Vector2(580, 0)
+custom_minimum_size = Vector2(640, 0)
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_styles/panel = SubResource("StyleBox_card")
@@ -234,11 +240,20 @@ theme_override_constants/margin_bottom = 18
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="SlotsHeader" type="Label" parent="SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox"]
+[node name="SlotsHeaderRow" type="HBoxContainer" parent="SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox"]
 layout_mode = 2
+
+[node name="SlotsHeader" type="Label" parent="SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox/SlotsHeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.86, 0.3, 1)
 theme_override_font_sizes/font_size = 22
 text = "ELIGE UNA RANURA DE GUARDADO"
+
+[node name="CloseSlotsButton" type="Button" parent="SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox/SlotsHeaderRow"]
+custom_minimum_size = Vector2(105, 36)
+layout_mode = 2
+text = "← Volver"
 
 [node name="Slot1Card" type="PanelContainer" parent="SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox"]
 layout_mode = 2
@@ -246,7 +261,7 @@ theme_override_styles/panel = SubResource("StyleBox_slot")
 
 [node name="Row1" type="HBoxContainer" parent="SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox/Slot1Card"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 12
 
 [node name="Slot1InfoLabel" type="Label" parent="SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox/Slot1Card/Row1"]
 layout_mode = 2
@@ -259,7 +274,7 @@ layout_mode = 2
 text = "Jugar"
 
 [node name="Slot1DeleteButton" type="Button" parent="SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox/Slot1Card/Row1"]
-custom_minimum_size = Vector2(96, 42)
+custom_minimum_size = Vector2(112, 42)
 layout_mode = 2
 text = "Borrar"
 
@@ -269,7 +284,7 @@ theme_override_styles/panel = SubResource("StyleBox_slot")
 
 [node name="Row2" type="HBoxContainer" parent="SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox/Slot2Card"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 12
 
 [node name="Slot2InfoLabel" type="Label" parent="SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox/Slot2Card/Row2"]
 layout_mode = 2
@@ -282,7 +297,7 @@ layout_mode = 2
 text = "Jugar"
 
 [node name="Slot2DeleteButton" type="Button" parent="SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox/Slot2Card/Row2"]
-custom_minimum_size = Vector2(96, 42)
+custom_minimum_size = Vector2(112, 42)
 layout_mode = 2
 text = "Borrar"
 
@@ -292,7 +307,7 @@ theme_override_styles/panel = SubResource("StyleBox_slot")
 
 [node name="Row3" type="HBoxContainer" parent="SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox/Slot3Card"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 12
 
 [node name="Slot3InfoLabel" type="Label" parent="SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox/Slot3Card/Row3"]
 layout_mode = 2
@@ -305,7 +320,7 @@ layout_mode = 2
 text = "Jugar"
 
 [node name="Slot3DeleteButton" type="Button" parent="SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox/Slot3Card/Row3"]
-custom_minimum_size = Vector2(96, 42)
+custom_minimum_size = Vector2(112, 42)
 layout_mode = 2
 text = "Borrar"
 
@@ -316,6 +331,6 @@ text = ""
 
 [node name="FooterHint" type="Label" parent="SafeMargin/MainLayout"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.9, 0.94, 1, 0.9)
+theme_override_colors/font_color = Color(0.92, 0.95, 1, 0.92)
 theme_override_font_sizes/font_size = 14
-text = "Controles: WASD moverse  •  Espacio saltar  •  Shift izq. Dash  •  C ataque Power-Up  •  R usar reserva  •  Esc Pausa"
+text = "Controles: WASD moverse  •  Espacio saltar  •  Shift izq. Dash  •  C habilidad Power-Up  •  R usar reserva  •  Esc Pausa"

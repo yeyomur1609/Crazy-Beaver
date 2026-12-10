@@ -29,6 +29,8 @@ ambient_light_source = 2
 ambient_light_color = Color(0.32, 0.28, 0.48, 1)
 ambient_light_energy = 0.82
 tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.5
 
 [sub_resource type="ShaderMaterial" id="Mat_stone"]
 shader = ExtResource("14_stone")
@@ -37,7 +39,7 @@ shader = ExtResource("14_stone")
 shader = ExtResource("15_metal")
 
 [sub_resource type="BoxShape3D" id="BoxShape_entry"]
-size = Vector3(12, 4, 2)
+size = Vector3(22, 8, 3)
 
 [sub_resource type="BoxShape3D" id="BoxShape_gate"]
 size = Vector3(8, 4, 0.8)
@@ -81,6 +83,36 @@ use_collision = true
 size = Vector3(24, 1, 24)
 material = SubResource("Mat_stone")
 
+[node name="CurbNorth" type="CSGBox3D" parent="Geometry"]
+position = Vector3(0, 0.6, -40.4)
+use_collision = true
+size = Vector3(25.6, 1.2, 0.8)
+material = SubResource("Mat_metal")
+
+[node name="CurbWest" type="CSGBox3D" parent="Geometry"]
+position = Vector3(-12.4, 0.6, -28)
+use_collision = true
+size = Vector3(0.8, 1.2, 24)
+material = SubResource("Mat_metal")
+
+[node name="CurbEast" type="CSGBox3D" parent="Geometry"]
+position = Vector3(12.4, 0.6, -28)
+use_collision = true
+size = Vector3(0.8, 1.2, 24)
+material = SubResource("Mat_metal")
+
+[node name="CurbSouthW" type="CSGBox3D" parent="Geometry"]
+position = Vector3(-8.4, 0.6, -15.6)
+use_collision = true
+size = Vector3(8.8, 1.2, 0.8)
+material = SubResource("Mat_metal")
+
+[node name="CurbSouthE" type="CSGBox3D" parent="Geometry"]
+position = Vector3(8.4, 0.6, -15.6)
+use_collision = true
+size = Vector3(8.8, 1.2, 0.8)
+material = SubResource("Mat_metal")
+
 [node name="CornerDeckW" type="CSGBox3D" parent="Geometry"]
 position = Vector3(-9, 0.8, -36)
 use_collision = true
@@ -104,7 +136,7 @@ position = Vector3(13, -1, -39)
 [node name="ApproachObjects" type="Node3D" parent="."]
 
 [node name="QuestionSpiritEdge" parent="ApproachObjects" instance=ExtResource("8_qblock")]
-position = Vector3(0, 2.8, -5)
+position = Vector3(0, 2.3, -5)
 RewardScene = ExtResource("9_spirit")
 
 [node name="Coin1" parent="ApproachObjects" instance=ExtResource("11_coin")]
@@ -114,7 +146,7 @@ position = Vector3(-1.5, 0.9, -9)
 position = Vector3(1.5, 0.9, -9)
 
 [node name="StarMedal0" parent="ApproachObjects" instance=ExtResource("10_star")]
-position = Vector3(0, 4.6, -5)
+position = Vector3(0, 3.7, -5)
 MedalIndex = 0
 
 [node name="StarMedal1" parent="ApproachObjects" instance=ExtResource("10_star")]
@@ -138,7 +170,7 @@ ArenaCameraDistance = 14.5
 position = Vector3(0, 0, -31)
 
 [node name="EntryTrigger" type="Area3D" parent="BossArena"]
-position = Vector3(0, 1.5, -18)
+position = Vector3(0, 2, -20)
 collision_layer = 8
 collision_mask = 2
 
