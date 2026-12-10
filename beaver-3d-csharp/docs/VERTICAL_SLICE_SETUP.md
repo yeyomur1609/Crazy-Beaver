@@ -1,4 +1,4 @@
-# Guía de Arquitectura y Montaje — Beaver 3D (.NET 8 / Godot 4.3)
+# Guía de Arquitectura y Montaje — Crazy Beaver (.NET 8 / Godot 4.3)
 
 ## 1. Estructura Reorganizada del Proyecto
 

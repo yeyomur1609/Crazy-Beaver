@@ -158,7 +158,7 @@ theme_override_colors/font_shadow_color = Color(0.08, 0.1, 0.18, 0.95)
 theme_override_constants/shadow_offset_x = 4
 theme_override_constants/shadow_offset_y = 4
 theme_override_font_sizes/font_size = 54
-text = "SUPER CASTOR 3D"
+text = "CRAZY BEAVER"
 
 [node name="SubtitleLabel" type="Label" parent="SafeMargin/MainLayout/BannerBox"]
 layout_mode = 2
