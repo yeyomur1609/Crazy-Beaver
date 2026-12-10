@@ -1,0 +1,60 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/World/Checkpoint3D.cs" id="1_checkpoint"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_checkpoint"]
+size = Vector3(1.5, 2.5, 1.5)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_checkpoint_pole"]
+top_radius = 0.05
+bottom_radius = 0.05
+height = 2.5
+
+[sub_resource type="StandardMaterial3D" id="Material_checkpoint_pole"]
+albedo_color = Color(0.85, 0.85, 0.85, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_checkpoint_flag"]
+size = Vector3(0.6, 0.4, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="Material_checkpoint_flag"]
+albedo_color = Color(0.85098, 0.262745, 0.262745, 1)
+
+[sub_resource type="StandardMaterial3D" id="Material_checkpoint_active"]
+albedo_color = Color(0.235294, 0.815686, 0.439216, 1)
+
+[node name="Checkpoint3D" type="Area3D"]
+collision_layer = 8
+collision_mask = 2
+monitoring = true
+monitorable = true
+script = ExtResource("1_checkpoint")
+SpawnPoint = NodePath("SpawnPoint")
+SpawnOffset = Vector3(0, 0.5, 0)
+AllowReactivation = false
+FlagNode = NodePath("FlagNode")
+FlagRaiseHeight = 1.2
+FlagRaiseDuration = 0.35
+ActiveMaterial = SubResource("Material_checkpoint_active")
+ActivateAudio = NodePath("ActivateAudio")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.25, 0)
+shape = SubResource("BoxShape_checkpoint")
+
+[node name="Pole" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.25, 0)
+mesh = SubResource("CylinderMesh_checkpoint_pole")
+material_override = SubResource("Material_checkpoint_pole")
+
+[node name="FlagNode" type="Node3D" parent="."]
+position = Vector3(0, 0.6, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="FlagNode"]
+position = Vector3(0.3, 0, 0)
+mesh = SubResource("BoxMesh_checkpoint_flag")
+material_override = SubResource("Material_checkpoint_flag")
+
+[node name="SpawnPoint" type="Marker3D" parent="."]
+position = Vector3(0, 0.5, -1.5)
+
+[node name="ActivateAudio" type="AudioStreamPlayer3D" parent="."]

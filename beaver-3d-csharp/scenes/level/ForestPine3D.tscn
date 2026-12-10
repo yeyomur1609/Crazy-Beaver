@@ -1,0 +1,44 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/common/bark_grain.gdshader" id="1_bark"]
+[ext_resource type="Shader" path="res://assets/shaders/world_01_forest/forest_foliage.gdshader" id="2_foliage"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pine_trunk"]
+top_radius = 0.2
+bottom_radius = 0.32
+height = 3.2
+radial_segments = 9
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pine_canopy"]
+top_radius = 0.02
+bottom_radius = 1.2
+height = 2.5
+radial_segments = 8
+
+[sub_resource type="ShaderMaterial" id="Material_pine_bark"]
+shader = ExtResource("1_bark")
+shader_parameter/bark_dark = Color(0.22, 0.12, 0.06, 1)
+shader_parameter/bark_light = Color(0.46, 0.27, 0.14, 1)
+
+[sub_resource type="ShaderMaterial" id="Material_pine_foliage"]
+shader = ExtResource("2_foliage")
+shader_parameter/leaf_dark = Color(0.09, 0.28, 0.12, 1)
+shader_parameter/leaf_light = Color(0.24, 0.56, 0.22, 1)
+
+[node name="ForestPine3D" type="Node3D"]
+
+[node name="Trunk" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.6, 0)
+mesh = SubResource("CylinderMesh_pine_trunk")
+material_override = SubResource("Material_pine_bark")
+
+[node name="CanopyLower" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.9, 0)
+mesh = SubResource("CylinderMesh_pine_canopy")
+material_override = SubResource("Material_pine_foliage")
+
+[node name="CanopyUpper" type="MeshInstance3D" parent="."]
+position = Vector3(0, 4.0, 0)
+scale = Vector3(0.72, 0.72, 0.72)
+mesh = SubResource("CylinderMesh_pine_canopy")
+material_override = SubResource("Material_pine_foliage")

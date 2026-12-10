@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="RewardDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/Data/RewardDefinition.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+RewardId = "reward_otter"
+Title = "Personaje: Nutria"
+Description = "Desbloquea a la Nutria (mayor velocidad y dash largo)."
+Category = 1
+IconColor = Color(0.32, 0.74, 0.92, 1)
+RequiredStars = 0
+RequiredBossLevelId = ""
+CoinCost = 12
+GrantsCharacterId = "otter"
+GrantsExtraLives = 0

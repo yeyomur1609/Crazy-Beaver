@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/Data/LevelDefinition.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+LevelId = "w1_01"
+WorldIndex = 1
+LevelIndex = 1
+Title = "Sendero del Bosque"
+Subtitle = "Aprende salto, dash y bloques sorpresa"
+ScenePath = "res://scenes/levels/world_01/W1_01_TimberTrail.tscn"
+IsBossStage = false
+FallRespawnY = -12.0
+TimeLimitSeconds = 240
+StarMedalCount = 3
+UnlockRequirementLevelId = ""
+NextLevelId = "w1_02"
+HintText = "Recoge Corteza Férrea en el bloque ? y encuentra las 3 Estrellas Castor."

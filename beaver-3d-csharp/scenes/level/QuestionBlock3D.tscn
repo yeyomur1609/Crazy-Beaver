@@ -1,0 +1,79 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://src/World/QuestionBlock3D.cs" id="1_block"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_block"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_block"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape_bottom_area"]
+size = Vector3(0.6, 0.1, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_teeth"]
+size = Vector3(0.16, 0.26, 0.04)
+
+[sub_resource type="StandardMaterial3D" id="Material_block"]
+albedo_color = Color(0.96, 0.68, 0.14, 1)
+roughness = 0.38
+emission_enabled = true
+emission = Color(0.24, 0.15, 0.02, 1)
+
+[sub_resource type="StandardMaterial3D" id="Material_block_used"]
+albedo_color = Color(0.42, 0.29, 0.19, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="Material_mark"]
+albedo_color = Color(1, 0.96, 0.82, 1)
+roughness = 0.4
+
+[node name="QuestionBlock3D" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_block")
+BottomHitArea = NodePath("BottomHitArea")
+MinUpwardVelocity = 0.1
+MaxUses = 1
+VisualNode = NodePath("Visual")
+UsedMaterial = SubResource("Material_block_used")
+BounceHeight = 0.35
+RewardSpawnPoint = NodePath("RewardSpawnPoint")
+GrantDirectRewardWhenNoScene = true
+DirectCoinReward = 1
+DirectScoreReward = 100
+HitAudio = NodePath("HitAudio")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape_block")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Visual"]
+mesh = SubResource("BoxMesh_block")
+material_override = SubResource("Material_block")
+
+[node name="MarkFront" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0, 0.52)
+mesh = SubResource("BoxMesh_teeth")
+material_override = SubResource("Material_mark")
+
+[node name="MarkBack" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0, -0.52)
+mesh = SubResource("BoxMesh_teeth")
+material_override = SubResource("Material_mark")
+
+[node name="BottomHitArea" type="Area3D" parent="."]
+collision_layer = 8
+collision_mask = 2
+monitoring = true
+monitorable = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BottomHitArea"]
+position = Vector3(0, -0.52, 0)
+shape = SubResource("BoxShape_bottom_area")
+
+[node name="RewardSpawnPoint" type="Marker3D" parent="."]
+position = Vector3(0, 1.05, 0)
+
+[node name="HitAudio" type="AudioStreamPlayer3D" parent="."]

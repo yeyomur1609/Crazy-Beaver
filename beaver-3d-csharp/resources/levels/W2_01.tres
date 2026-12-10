@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/Data/LevelDefinition.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+LevelId = "w2_01"
+WorldIndex = 2
+LevelIndex = 1
+Title = "Plaza Nocturna"
+Subtitle = "Portales de grieta y Filo Espiritual"
+ScenePath = "res://scenes/levels/world_02/W2_01_NocturnePlaza.tscn"
+IsBossStage = false
+FallRespawnY = -12.0
+TimeLimitSeconds = 300
+StarMedalCount = 3
+UnlockRequirementLevelId = ""
+NextLevelId = "w2_02"
+HintText = "Pulsa E en los portales y C con Filo Espiritual para lanzar arcos de energía."

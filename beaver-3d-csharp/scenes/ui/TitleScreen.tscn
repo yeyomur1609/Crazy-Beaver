@@ -1,0 +1,321 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://src/UI/TitleScreenController.cs" id="1_title"]
+[ext_resource type="PackedScene" path="res://scenes/player/rigs/BeaverRig.tscn" id="2_beaver"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat_title"]
+sky_top_color = Color(0.19, 0.56, 0.94, 1)
+sky_horizon_color = Color(0.68, 0.87, 1, 1)
+ground_bottom_color = Color(0.18, 0.36, 0.19, 1)
+ground_horizon_color = Color(0.55, 0.78, 0.65, 1)
+
+[sub_resource type="Sky" id="Sky_title"]
+sky_material = SubResource("SkyMat_title")
+
+[sub_resource type="Environment" id="Env_title"]
+background_mode = 2
+sky = SubResource("Sky_title")
+ambient_light_source = 2
+ambient_light_color = Color(0.86, 0.92, 1, 1)
+ambient_light_energy = 0.72
+tonemap_mode = 2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pedestal"]
+top_radius = 1.65
+bottom_radius = 1.95
+height = 0.7
+
+[sub_resource type="StandardMaterial3D" id="Mat_grass"]
+albedo_color = Color(0.24, 0.68, 0.28, 1)
+roughness = 0.78
+
+[sub_resource type="BoxMesh" id="BoxMesh_qblock"]
+size = Vector3(0.85, 0.85, 0.85)
+
+[sub_resource type="StandardMaterial3D" id="Mat_gold"]
+albedo_color = Color(1, 0.78, 0.14, 1)
+metallic = 0.35
+roughness = 0.32
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_coin"]
+top_radius = 0.34
+bottom_radius = 0.34
+height = 0.12
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_card"]
+bg_color = Color(0.06, 0.09, 0.16, 0.86)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.98, 0.78, 0.22, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_slot"]
+bg_color = Color(0.11, 0.15, 0.25, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.36, 0.56, 0.88, 0.85)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="TitleScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_title")
+DioramaPivot = NodePath("SubViewportContainer/SubViewport/DioramaRoot/BeaverSpinPivot")
+FeedbackLabel = NodePath("SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox/FeedbackLabel")
+PlayButton = NodePath("SafeMargin/MainLayout/Columns/MenuPanel/MenuMargin/MenuVBox/PlayButton")
+RewardsButton = NodePath("SafeMargin/MainLayout/Columns/MenuPanel/MenuMargin/MenuVBox/RewardsButton")
+QuitButton = NodePath("SafeMargin/MainLayout/Columns/MenuPanel/MenuMargin/MenuVBox/QuitButton")
+SlotsPanel = NodePath("SafeMargin/MainLayout/Columns/SlotsPanel")
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="SubViewportContainer"]
+handle_input_locally = false
+size = Vector2i(1280, 720)
+render_target_update_mode = 4
+
+[node name="DioramaRoot" type="Node3D" parent="SubViewportContainer/SubViewport"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="SubViewportContainer/SubViewport/DioramaRoot"]
+environment = SubResource("Env_title")
+
+[node name="SunLight" type="DirectionalLight3D" parent="SubViewportContainer/SubViewport/DioramaRoot"]
+transform = Transform3D(0.866025, -0.321394, 0.383022, 0, 0.766044, 0.642788, -0.5, -0.55667, 0.663414, 4, 7, 5)
+light_energy = 1.35
+shadow_enabled = true
+
+[node name="Camera3D" type="Camera3D" parent="SubViewportContainer/SubViewport/DioramaRoot"]
+transform = Transform3D(0.956305, -0.059391, 0.286293, 0, 0.979223, 0.202787, -0.292372, -0.194266, 0.936436, 1.35, 1.85, 4.75)
+fov = 45.0
+
+[node name="Pedestal" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/DioramaRoot"]
+position = Vector3(1.1, -0.35, 0)
+mesh = SubResource("CylinderMesh_pedestal")
+material_override = SubResource("Mat_grass")
+
+[node name="DecorBlock" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/DioramaRoot"]
+position = Vector3(2.35, 1.45, -0.8)
+mesh = SubResource("BoxMesh_qblock")
+material_override = SubResource("Mat_gold")
+
+[node name="DecorCoin" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/DioramaRoot"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 2.35, 2.35, -0.8)
+mesh = SubResource("CylinderMesh_coin")
+material_override = SubResource("Mat_gold")
+
+[node name="BeaverSpinPivot" type="Node3D" parent="SubViewportContainer/SubViewport/DioramaRoot"]
+position = Vector3(1.1, 0, 0)
+
+[node name="BeaverRig" parent="SubViewportContainer/SubViewport/DioramaRoot/BeaverSpinPivot" instance=ExtResource("2_beaver")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0, 0, 0)
+
+[node name="SafeMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 36
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 36
+
+[node name="MainLayout" type="VBoxContainer" parent="SafeMargin"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="BannerBox" type="VBoxContainer" parent="SafeMargin/MainLayout"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TitleLabel" type="Label" parent="SafeMargin/MainLayout/BannerBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.87, 0.25, 1)
+theme_override_colors/font_shadow_color = Color(0.08, 0.1, 0.18, 0.95)
+theme_override_constants/shadow_offset_x = 4
+theme_override_constants/shadow_offset_y = 4
+theme_override_font_sizes/font_size = 54
+text = "SUPER CASTOR 3D"
+
+[node name="SubtitleLabel" type="Label" parent="SafeMargin/MainLayout/BannerBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.06, 0.08, 0.14, 0.9)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 20
+text = "3 Mundos  •  Boss Fights  •  Power-Ups por Mundo  •  Personajes y Trofeos"
+
+[node name="Columns" type="HBoxContainer" parent="SafeMargin/MainLayout"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 28
+
+[node name="MenuPanel" type="PanelContainer" parent="SafeMargin/MainLayout/Columns"]
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBox_card")
+
+[node name="MenuMargin" type="MarginContainer" parent="SafeMargin/MainLayout/Columns/MenuPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 22
+
+[node name="MenuVBox" type="VBoxContainer" parent="SafeMargin/MainLayout/Columns/MenuPanel/MenuMargin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="MenuHeader" type="Label" parent="SafeMargin/MainLayout/Columns/MenuPanel/MenuMargin/MenuVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_font_sizes/font_size = 22
+text = "MENÚ PRINCIPAL"
+horizontal_alignment = 1
+
+[node name="PlayButton" type="Button" parent="SafeMargin/MainLayout/Columns/MenuPanel/MenuMargin/MenuVBox"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "JUGAR / PARTIDAS"
+
+[node name="RewardsButton" type="Button" parent="SafeMargin/MainLayout/Columns/MenuPanel/MenuMargin/MenuVBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "RECOMPENSAS Y TIENDA"
+
+[node name="QuitButton" type="Button" parent="SafeMargin/MainLayout/Columns/MenuPanel/MenuMargin/MenuVBox"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "SALIR"
+
+[node name="SlotsPanel" type="PanelContainer" parent="SafeMargin/MainLayout/Columns"]
+visible = false
+custom_minimum_size = Vector2(580, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBox_card")
+
+[node name="SlotsMargin" type="MarginContainer" parent="SafeMargin/MainLayout/Columns/SlotsPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 18
+
+[node name="SlotsVBox" type="VBoxContainer" parent="SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SlotsHeader" type="Label" parent="SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.3, 1)
+theme_override_font_sizes/font_size = 22
+text = "ELIGE UNA RANURA DE GUARDADO"
+
+[node name="Slot1Card" type="PanelContainer" parent="SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_slot")
+
+[node name="Row1" type="HBoxContainer" parent="SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox/Slot1Card"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Slot1InfoLabel" type="Label" parent="SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox/Slot1Card/Row1"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "RANURA 1"
+
+[node name="Slot1PlayButton" type="Button" parent="SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox/Slot1Card/Row1"]
+custom_minimum_size = Vector2(130, 42)
+layout_mode = 2
+text = "Jugar"
+
+[node name="Slot1DeleteButton" type="Button" parent="SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox/Slot1Card/Row1"]
+custom_minimum_size = Vector2(96, 42)
+layout_mode = 2
+text = "Borrar"
+
+[node name="Slot2Card" type="PanelContainer" parent="SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_slot")
+
+[node name="Row2" type="HBoxContainer" parent="SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox/Slot2Card"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Slot2InfoLabel" type="Label" parent="SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox/Slot2Card/Row2"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "RANURA 2"
+
+[node name="Slot2PlayButton" type="Button" parent="SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox/Slot2Card/Row2"]
+custom_minimum_size = Vector2(130, 42)
+layout_mode = 2
+text = "Jugar"
+
+[node name="Slot2DeleteButton" type="Button" parent="SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox/Slot2Card/Row2"]
+custom_minimum_size = Vector2(96, 42)
+layout_mode = 2
+text = "Borrar"
+
+[node name="Slot3Card" type="PanelContainer" parent="SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_slot")
+
+[node name="Row3" type="HBoxContainer" parent="SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox/Slot3Card"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Slot3InfoLabel" type="Label" parent="SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox/Slot3Card/Row3"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "RANURA 3"
+
+[node name="Slot3PlayButton" type="Button" parent="SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox/Slot3Card/Row3"]
+custom_minimum_size = Vector2(130, 42)
+layout_mode = 2
+text = "Jugar"
+
+[node name="Slot3DeleteButton" type="Button" parent="SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox/Slot3Card/Row3"]
+custom_minimum_size = Vector2(96, 42)
+layout_mode = 2
+text = "Borrar"
+
+[node name="FeedbackLabel" type="Label" parent="SafeMargin/MainLayout/Columns/SlotsPanel/SlotsMargin/SlotsVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.72, 0.35, 1)
+text = ""
+
+[node name="FooterHint" type="Label" parent="SafeMargin/MainLayout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.94, 1, 0.9)
+theme_override_font_sizes/font_size = 14
+text = "Controles: WASD moverse  •  Espacio saltar  •  Shift izq. Dash  •  C ataque Power-Up  •  R usar reserva  •  Esc Pausa"

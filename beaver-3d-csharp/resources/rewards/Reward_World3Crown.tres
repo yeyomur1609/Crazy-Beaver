@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="RewardDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/Data/RewardDefinition.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+RewardId = "reward_w3_crown"
+Title = "Corona de los Tres Reinos"
+Description = "Completaste los 3 Mundos derrotando al Guardián Glacial."
+Category = 0
+IconColor = Color(1, 0.85, 0.25, 1)
+RequiredStars = 0
+RequiredBossLevelId = "w3_boss"
+CoinCost = 0
+GrantsCharacterId = ""
+GrantsExtraLives = 5

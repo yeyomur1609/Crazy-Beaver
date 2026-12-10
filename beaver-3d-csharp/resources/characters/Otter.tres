@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CharacterDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/Data/CharacterDefinition.cs" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/player/rigs/OtterRig.tscn" id="2_rig"]
+
+[resource]
+script = ExtResource("1_script")
+CharacterId = "otter"
+DisplayName = "Nutria"
+Description = "Exploradora veloz con dash potente y mayor agilidad en carrera."
+BonusLabel = "Velocidad +18% / Dash largo"
+AccentColor = Color(0.32, 0.74, 0.92, 1)
+VisualRigScene = ExtResource("2_rig")
+UnlockRewardId = "reward_otter"
+ColliderRadius = 0.38
+ColliderHeight = 1.15
+CameraTargetOffset = Vector3(0, 1.3, 0)
+MoveSpeed = 8.8
+JumpVelocity = 11.4
+DashSpeed = 18.5
+FallGravityMultiplier = 1.25
+AirAcceleration = 25.0

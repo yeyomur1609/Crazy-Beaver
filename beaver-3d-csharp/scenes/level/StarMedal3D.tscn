@@ -1,0 +1,40 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/World/StarMedal3D.cs" id="1_star"]
+
+[sub_resource type="SphereShape3D" id="SphereShape_star"]
+radius = 0.7
+
+[sub_resource type="PrismMesh" id="PrismMesh_star"]
+size = Vector3(0.85, 0.9, 0.28)
+
+[sub_resource type="StandardMaterial3D" id="Mat_star"]
+albedo_color = Color(1, 0.84, 0.14, 1)
+metallic = 0.75
+roughness = 0.2
+emission_enabled = true
+emission = Color(0.65, 0.45, 0.04, 1)
+
+[node name="StarMedal3D" type="Area3D"]
+collision_layer = 8
+collision_mask = 2
+monitoring = true
+monitorable = true
+script = ExtResource("1_star")
+VisualNode = NodePath("Visual")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape_star")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="StarTop" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.14, 0)
+mesh = SubResource("PrismMesh_star")
+material_override = SubResource("Mat_star")
+
+[node name="StarBottom" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, -0.14, 0)
+rotation_degrees = Vector3(0, 0, 180)
+mesh = SubResource("PrismMesh_star")
+material_override = SubResource("Mat_star")

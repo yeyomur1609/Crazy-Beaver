@@ -1,0 +1,54 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/Player/PlayerController3D.cs" id="1_controller"]
+[ext_resource type="Script" path="res://src/Player/CameraRig3D.cs" id="2_camera"]
+[ext_resource type="Script" path="res://src/Player/PlayerVisualAnimator3D.cs" id="3_animator"]
+[ext_resource type="Script" path="res://src/Player/PowerUpHandler.cs" id="4_power"]
+[ext_resource type="Resource" path="res://resources/characters/Beaver.tres" id="5_char"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_player"]
+radius = 0.4
+height = 1.2
+
+[node name="BeaverPlayer3D" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 1
+motion_mode = 0
+floor_snap_length = 0.2
+floor_max_angle = 0.785398
+script = ExtResource("1_controller")
+FallbackCharacter = ExtResource("5_char")
+VisualNode = NodePath("Visual")
+CameraRig = NodePath("CameraRig3D")
+PowerUpHandler = NodePath("PowerUpHandler")
+BodyCollider = NodePath("CollisionShape3D")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.6, 0)
+shape = SubResource("CapsuleShape_player")
+
+[node name="PowerUpHandler" type="Node" parent="."]
+script = ExtResource("4_power")
+
+[node name="Visual" type="Node3D" parent="."]
+script = ExtResource("3_animator")
+
+[node name="CameraRig3D" type="Node3D" parent="."]
+script = ExtResource("2_camera")
+TargetOffset = Vector3(0, 1.35, 0)
+FollowSmoothSpeed = 10.0
+InitialPitchDegrees = -20.0
+DefaultDistance = 6.0
+CollisionMargin = 0.25
+CollisionMask = 1
+CaptureMouseOnReady = true
+AllowCursorToggle = true
+SnapOnPlayerRespawn = true
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraRig3D"]
+spring_length = 6.0
+margin = 0.25
+collision_mask = 1
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig3D/SpringArm3D"]
+current = true

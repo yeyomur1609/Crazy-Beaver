@@ -1,0 +1,165 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/UI/WorldMapController.cs" id="1_worldmap"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_header"]
+bg_color = Color(0.08, 0.12, 0.21, 0.96)
+border_width_bottom = 3
+border_color = Color(0.98, 0.78, 0.22, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_panel"]
+bg_color = Color(0.08, 0.11, 0.19, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.32, 0.48, 0.78, 0.85)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="WorldMapScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_worldmap")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.08, 0.14, 1)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 20
+
+[node name="MainVBox" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="HeaderPanel" type="PanelContainer" parent="Margin/MainVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_header")
+
+[node name="HeaderMargin" type="MarginContainer" parent="Margin/MainVBox/HeaderPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
+
+[node name="HeaderRow" type="HBoxContainer" parent="Margin/MainVBox/HeaderPanel/HeaderMargin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderStatsLabel" type="Label" parent="Margin/MainVBox/HeaderPanel/HeaderMargin/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.9, 0.45, 1)
+theme_override_font_sizes/font_size = 18
+text = "Ranura 1"
+
+[node name="SaveButton" type="Button" parent="Margin/MainVBox/HeaderPanel/HeaderMargin/HeaderRow"]
+custom_minimum_size = Vector2(115, 38)
+layout_mode = 2
+text = "Guardar"
+
+[node name="RewardsButton" type="Button" parent="Margin/MainVBox/HeaderPanel/HeaderMargin/HeaderRow"]
+custom_minimum_size = Vector2(145, 38)
+layout_mode = 2
+text = "Recompensas"
+
+[node name="BackTitleButton" type="Button" parent="Margin/MainVBox/HeaderPanel/HeaderMargin/HeaderRow"]
+custom_minimum_size = Vector2(145, 38)
+layout_mode = 2
+text = "Título"
+
+[node name="WorldTabsContainer" type="HBoxContainer" parent="Margin/MainVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="WorldPanel" type="PanelContainer" parent="Margin/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBox_panel")
+
+[node name="WorldMargin" type="MarginContainer" parent="Margin/MainVBox/WorldPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 14
+
+[node name="WorldVBox" type="VBoxContainer" parent="Margin/MainVBox/WorldPanel/WorldMargin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="WorldTitleLabel" type="Label" parent="Margin/MainVBox/WorldPanel/WorldMargin/WorldVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.3, 1)
+theme_override_font_sizes/font_size = 24
+text = "MUNDO 1"
+
+[node name="WorldPowerLabel" type="Label" parent="Margin/MainVBox/WorldPanel/WorldMargin/WorldVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 15
+text = "Power-Up del Mundo"
+
+[node name="Scroll" type="ScrollContainer" parent="Margin/MainVBox/WorldPanel/WorldMargin/WorldVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="LevelsContainer" type="VBoxContainer" parent="Margin/MainVBox/WorldPanel/WorldMargin/WorldVBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="CharactersPanel" type="PanelContainer" parent="Margin/MainVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_panel")
+
+[node name="CharMargin" type="MarginContainer" parent="Margin/MainVBox/CharactersPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
+
+[node name="CharVBox" type="VBoxContainer" parent="Margin/MainVBox/CharactersPanel/CharMargin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CharHeaderRow" type="HBoxContainer" parent="Margin/MainVBox/CharactersPanel/CharMargin/CharVBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Margin/MainVBox/CharactersPanel/CharMargin/CharVBox/CharHeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.88, 0.45, 1)
+text = "PERSONAJE JUGABLE"
+
+[node name="SaveFeedbackLabel" type="Label" parent="Margin/MainVBox/CharactersPanel/CharMargin/CharVBox/CharHeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.95, 0.6, 1)
+text = ""
+
+[node name="CharactersContainer" type="HBoxContainer" parent="Margin/MainVBox/CharactersPanel/CharMargin/CharVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12

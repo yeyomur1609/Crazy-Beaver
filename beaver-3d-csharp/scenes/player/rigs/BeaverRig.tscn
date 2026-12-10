@@ -1,0 +1,67 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://src/Player/CharacterRig3D.cs" id="1_rig"]
+[ext_resource type="Shader" path="res://assets/shaders/common/spirit_energy.gdshader" id="2_aura"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
+radius = 0.36
+height = 1.1
+
+[sub_resource type="BoxMesh" id="BoxMesh_snout"]
+size = Vector3(0.3, 0.16, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tail"]
+size = Vector3(0.36, 0.1, 0.56)
+
+[sub_resource type="StandardMaterial3D" id="Mat_beaver"]
+albedo_color = Color(0.56, 0.34, 0.18, 1)
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="Mat_cream"]
+albedo_color = Color(0.88, 0.75, 0.58, 1)
+roughness = 0.75
+
+[sub_resource type="StandardMaterial3D" id="Mat_tail"]
+albedo_color = Color(0.24, 0.15, 0.1, 1)
+roughness = 0.8
+
+[sub_resource type="SphereMesh" id="SphereMesh_aura"]
+radius = 0.72
+height = 1.6
+
+[sub_resource type="ShaderMaterial" id="Mat_aura"]
+shader = ExtResource("2_aura")
+shader_parameter/opacity = 0.3
+
+[node name="BeaverRig" type="Node3D"]
+script = ExtResource("1_rig")
+MuzzleSocket = NodePath("MuzzleSocket")
+AuraMesh = NodePath("SpiritAura")
+BodyPivot = NodePath("BodyPivot")
+
+[node name="BodyPivot" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="BodyPivot"]
+position = Vector3(0, 0.58, 0)
+mesh = SubResource("CapsuleMesh_body")
+material_override = SubResource("Mat_beaver")
+
+[node name="Snout" type="MeshInstance3D" parent="BodyPivot"]
+position = Vector3(0, 0.82, -0.35)
+mesh = SubResource("BoxMesh_snout")
+material_override = SubResource("Mat_cream")
+
+[node name="Tail" type="MeshInstance3D" parent="BodyPivot"]
+position = Vector3(0, 0.28, 0.45)
+rotation_degrees = Vector3(-18, 0, 0)
+mesh = SubResource("BoxMesh_tail")
+material_override = SubResource("Mat_tail")
+
+[node name="MuzzleSocket" type="Marker3D" parent="."]
+position = Vector3(0, 0.75, -0.68)
+
+[node name="SpiritAura" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.62, 0)
+visible = false
+mesh = SubResource("SphereMesh_aura")
+material_override = SubResource("Mat_aura")

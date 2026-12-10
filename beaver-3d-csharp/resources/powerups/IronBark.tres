@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="PowerUpDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/Data/PowerUpDefinition.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+PowerUpId = "iron_bark"
+PowerType = 1
+DisplayName = "Corteza Férrea"
+ShortLabel = "CORTEZA"
+Description = "Rompe ladrillos, amortigua caídas y potencia troncos impulsores."
+AccentColor = Color(0.95, 0.72, 0.22, 1)
+SpeedMultiplier = 1.0
+JumpMultiplier = 1.04
+FallGravityMultiplier = 0.88
+ImpulseBounceMultiplier = 1.18
+CanBreakHardBlocks = true
+CanBreakOnDash = true
+HasRangedAttack = false
+EnergyMax = 0

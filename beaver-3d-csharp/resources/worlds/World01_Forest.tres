@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WorldDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/Data/WorldDefinition.cs" id="1_script"]
+[ext_resource type="Resource" path="res://resources/powerups/IronBark.tres" id="2_power"]
+[ext_resource type="Resource" path="res://resources/levels/W1_01.tres" id="3_l1"]
+[ext_resource type="Resource" path="res://resources/levels/W1_02.tres" id="4_l2"]
+[ext_resource type="Resource" path="res://resources/levels/W1_Boss.tres" id="5_boss"]
+
+[resource]
+script = ExtResource("1_script")
+WorldId = "world_01"
+WorldIndex = 1
+Title = "Valle del Bosque"
+Subtitle = "Senderos de madera, pinos vivos y ríos de troncos"
+ThemeColor = Color(0.24, 0.72, 0.32, 1)
+WorldPowerUp = ExtResource("2_power")
+Levels = [ExtResource("3_l1"), ExtResource("4_l2"), ExtResource("5_boss")]
+UnlockRequirementWorldId = ""
+BossRewardId = "reward_w1_trophy"

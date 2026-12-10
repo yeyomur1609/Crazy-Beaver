@@ -1,0 +1,125 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://src/Bosses/DamGolemBoss3D.cs" id="1_damgolem"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape_body"]
+height = 1.9
+radius = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_torso"]
+size = Vector3(1.55, 1.4, 1.25)
+
+[sub_resource type="StandardMaterial3D" id="Mat_bark"]
+albedo_color = Color(0.42, 0.25, 0.13, 1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="BoxMesh_arm"]
+size = Vector3(0.42, 1.05, 0.42)
+
+[sub_resource type="BoxMesh" id="BoxMesh_crown"]
+size = Vector3(1.15, 0.35, 1.0)
+
+[sub_resource type="StandardMaterial3D" id="Mat_moss_stone"]
+albedo_color = Color(0.32, 0.44, 0.26, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_eyes"]
+size = Vector3(0.75, 0.22, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="Mat_eyes"]
+albedo_color = Color(1, 0.42, 0.12, 1)
+emission_enabled = true
+emission = Color(1, 0.35, 0.08, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_beacon"]
+radius = 0.36
+height = 0.72
+
+[sub_resource type="StandardMaterial3D" id="Mat_beacon"]
+albedo_color = Color(1, 0.86, 0.22, 1)
+emission_enabled = true
+emission = Color(1, 0.78, 0.12, 1)
+emission_energy_multiplier = 3.2
+
+[sub_resource type="BoxShape3D" id="BoxShape_stomp"]
+size = Vector3(1.5, 0.38, 1.4)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape_damage"]
+height = 1.5
+radius = 1.12
+
+[node name="DamGolemBoss3D" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_damgolem")
+ChargeSpeed = 6.5
+VulnerableDuration = 2.6
+BossName = "Golem de Presa"
+MaxHp = 3
+Phase2HpThreshold = 2
+DefeatScore = 2500
+AllowProjectileDamage = true
+StompBounceVelocity = 13.5
+StompHeightThreshold = 1.15
+HurtInvulnSeconds = 0.8
+StompArea = NodePath("StompArea")
+DamageArea = NodePath("DamageArea")
+VisualNode = NodePath("Visual")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("CylinderShape_body")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Torso" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.88, 0)
+mesh = SubResource("BoxMesh_torso")
+material_override = SubResource("Mat_bark")
+
+[node name="LeftArm" type="MeshInstance3D" parent="Visual"]
+position = Vector3(-1.02, 0.78, 0)
+mesh = SubResource("BoxMesh_arm")
+material_override = SubResource("Mat_bark")
+
+[node name="RightArm" type="MeshInstance3D" parent="Visual"]
+position = Vector3(1.02, 0.78, 0)
+mesh = SubResource("BoxMesh_arm")
+material_override = SubResource("Mat_bark")
+
+[node name="MossCrown" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 1.65, 0)
+mesh = SubResource("BoxMesh_crown")
+material_override = SubResource("Mat_moss_stone")
+
+[node name="Eyes" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 1.18, -0.62)
+mesh = SubResource("BoxMesh_eyes")
+material_override = SubResource("Mat_eyes")
+
+[node name="WeakpointBeacon" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 2.02, 0)
+visible = false
+mesh = SubResource("SphereMesh_beacon")
+material_override = SubResource("Mat_beacon")
+
+[node name="StompArea" type="Area3D" parent="."]
+position = Vector3(0, 1.86, 0)
+collision_layer = 8
+collision_mask = 2
+monitoring = true
+monitorable = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StompArea"]
+shape = SubResource("BoxShape_stomp")
+
+[node name="DamageArea" type="Area3D" parent="."]
+collision_layer = 8
+collision_mask = 2
+monitoring = true
+monitorable = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DamageArea"]
+position = Vector3(0, 0.78, 0)
+shape = SubResource("CylinderShape_damage")

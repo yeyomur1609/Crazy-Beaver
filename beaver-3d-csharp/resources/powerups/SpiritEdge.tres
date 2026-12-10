@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="PowerUpDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/Data/PowerUpDefinition.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+PowerUpId = "spirit_edge"
+PowerType = 2
+DisplayName = "Filo Espiritual"
+ShortLabel = "FILO"
+Description = "Pulsa C para lanzar arcos de energía que derrotan enemigos y rompen ladrillos."
+AccentColor = Color(0.65, 0.35, 1, 1)
+SpeedMultiplier = 1.06
+JumpMultiplier = 1.0
+FallGravityMultiplier = 1.0
+ImpulseBounceMultiplier = 1.0
+CanBreakHardBlocks = true
+CanBreakOnDash = false
+HasRangedAttack = true
+EnergyMax = 100
+EnergyRegenPerSecond = 16.0
+AttackCost = 20
+AttackCooldown = 0.32
+ProjectileScenePath = "res://scenes/powerups/SpiritArc3D.tscn"

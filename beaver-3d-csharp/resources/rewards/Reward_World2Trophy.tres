@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="RewardDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/Data/RewardDefinition.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+RewardId = "reward_w2_trophy"
+Title = "Orbe Nocturno"
+Description = "Venciste al Centinela de la Grieta y liberaste las Cumbres Heladas."
+Category = 0
+IconColor = Color(0.68, 0.42, 1, 1)
+RequiredStars = 0
+RequiredBossLevelId = "w2_boss"
+CoinCost = 0
+GrantsCharacterId = ""
+GrantsExtraLives = 2

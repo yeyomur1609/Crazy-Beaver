@@ -1,0 +1,206 @@
+[gd_scene load_steps=23 format=3]
+
+[ext_resource type="Script" path="res://src/Core/LevelController.cs" id="1_ctrl"]
+[ext_resource type="Resource" path="res://resources/levels/W2_01.tres" id="2_leveldef"]
+[ext_resource type="PackedScene" path="res://scenes/player/BeaverPlayer3D.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/Hud.tscn" id="4_hud"]
+[ext_resource type="PackedScene" path="res://scenes/level/QuestionBlock3D.tscn" id="5_qblock"]
+[ext_resource type="PackedScene" path="res://scenes/powerups/PowerUpPickup_SpiritEdge.tscn" id="6_spirit"]
+[ext_resource type="PackedScene" path="res://scenes/level/Coin3D.tscn" id="7_coin"]
+[ext_resource type="PackedScene" path="res://scenes/level/StarMedal3D.tscn" id="8_star"]
+[ext_resource type="PackedScene" path="res://scenes/level/BrickBlock3D.tscn" id="9_brick"]
+[ext_resource type="PackedScene" path="res://scenes/level/LogPlatform3D.tscn" id="10_log"]
+[ext_resource type="PackedScene" path="res://scenes/level/DashBreakable3D.tscn" id="11_dashbreak"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/EnemyPatrol3D.tscn" id="12_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ShellEnemy3D.tscn" id="13_shell"]
+[ext_resource type="PackedScene" path="res://scenes/level/Checkpoint3D.tscn" id="14_checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/level/GoalFlag3D.tscn" id="15_goal"]
+[ext_resource type="PackedScene" path="res://scenes/level/RiftGate3D.tscn" id="16_rift"]
+[ext_resource type="PackedScene" path="res://scenes/level/NocturneSpire3D.tscn" id="17_spire"]
+[ext_resource type="Shader" path="res://assets/shaders/world_02_nocturne/noir_sky.gdshader" id="18_noirsky"]
+[ext_resource type="Shader" path="res://assets/shaders/world_02_nocturne/urban_stone.gdshader" id="19_stone"]
+[ext_resource type="Shader" path="res://assets/shaders/common/river_surface.gdshader" id="20_river"]
+
+[sub_resource type="ShaderMaterial" id="SkyMat_noir"]
+shader = ExtResource("18_noirsky")
+
+[sub_resource type="Sky" id="Sky_noir"]
+sky_material = SubResource("SkyMat_noir")
+
+[sub_resource type="Environment" id="Env_noir"]
+background_mode = 2
+sky = SubResource("Sky_noir")
+ambient_light_source = 2
+ambient_light_color = Color(0.28, 0.24, 0.42, 1)
+ambient_light_energy = 0.78
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.55
+
+[sub_resource type="ShaderMaterial" id="Mat_stone"]
+shader = ExtResource("19_stone")
+
+[sub_resource type="ShaderMaterial" id="Mat_canal"]
+shader = ExtResource("20_river")
+shader_parameter/water_deep = Color(0.03, 0.06, 0.14, 1)
+shader_parameter/water_shallow = Color(0.08, 0.19, 0.3, 1)
+shader_parameter/shimmer_color = Color(0.45, 0.72, 1, 1)
+
+[node name="W2_01_NocturnePlaza" type="Node3D"]
+
+[node name="LevelController" type="Node" parent="."]
+script = ExtResource("1_ctrl")
+FallbackLevel = ExtResource("2_leveldef")
+PlayerNode = NodePath("../BeaverPlayer3D")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_noir")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, -10, 22, 14)
+light_color = Color(0.95, 0.74, 0.58, 1)
+light_energy = 1.25
+shadow_enabled = true
+
+[node name="BeaverPlayer3D" parent="." instance=ExtResource("3_player")]
+position = Vector3(0, 0.2, 1)
+
+[node name="Hud" parent="." instance=ExtResource("4_hud")]
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="GroundStart" type="CSGBox3D" parent="Geometry"]
+position = Vector3(0, -0.5, -8)
+use_collision = true
+size = Vector3(12, 1, 20)
+material = SubResource("Mat_stone")
+
+[node name="GroundMid" type="CSGBox3D" parent="Geometry"]
+position = Vector3(0, -0.5, -39)
+use_collision = true
+size = Vector3(12, 1, 30)
+material = SubResource("Mat_stone")
+
+[node name="GroundEnd" type="CSGBox3D" parent="Geometry"]
+position = Vector3(0, -0.5, -71)
+use_collision = true
+size = Vector3(12, 1, 18)
+material = SubResource("Mat_stone")
+
+[node name="SpiritCourtyardFloor" type="CSGBox3D" parent="Geometry"]
+position = Vector3(40, -0.5, -35)
+use_collision = true
+size = Vector3(16, 1, 16)
+material = SubResource("Mat_stone")
+
+[node name="CanalWater" type="CSGBox3D" parent="Geometry"]
+position = Vector3(0, -1.7, -36)
+size = Vector3(130, 0.2, 130)
+material = SubResource("Mat_canal")
+
+[node name="Scenery" type="Node3D" parent="."]
+
+[node name="Spire1" parent="Scenery" instance=ExtResource("17_spire")]
+position = Vector3(-9, -1, -18)
+
+[node name="Spire2" parent="Scenery" instance=ExtResource("17_spire")]
+position = Vector3(9, -1, -28)
+
+[node name="Spire3" parent="Scenery" instance=ExtResource("17_spire")]
+position = Vector3(-10, -1, -55)
+
+[node name="Spire4" parent="Scenery" instance=ExtResource("17_spire")]
+position = Vector3(48, -1, -43)
+
+[node name="Gameplay" type="Node3D" parent="."]
+
+[node name="QuestionSpirit" parent="Gameplay" instance=ExtResource("5_qblock")]
+position = Vector3(0, 2.8, -5)
+RewardScene = ExtResource("6_spirit")
+
+[node name="Brick1" parent="Gameplay" instance=ExtResource("9_brick")]
+position = Vector3(-1.15, 2.8, -29)
+
+[node name="Brick2" parent="Gameplay" instance=ExtResource("9_brick")]
+position = Vector3(0, 2.8, -29)
+
+[node name="Brick3" parent="Gameplay" instance=ExtResource("9_brick")]
+position = Vector3(1.15, 2.8, -29)
+
+[node name="LogMoving" parent="Gameplay" instance=ExtResource("10_log")]
+position = Vector3(-2.5, 0, -21)
+Mode = 0
+MoveOffset = Vector3(5, 0, 0)
+MoveSpeed = 2.8
+
+[node name="LogFalling1" parent="Gameplay" instance=ExtResource("10_log")]
+position = Vector3(-1.5, 0, -56.5)
+Mode = 1
+
+[node name="LogFalling2" parent="Gameplay" instance=ExtResource("10_log")]
+position = Vector3(1.5, 0, -59.5)
+Mode = 1
+
+[node name="LogImpulse" parent="Gameplay" instance=ExtResource("10_log")]
+position = Vector3(0, 0, -47.5)
+Mode = 2
+ImpulseBounceVelocity = 15.0
+
+[node name="StarMedal1" parent="Gameplay" instance=ExtResource("8_star")]
+position = Vector3(0, 4.6, -47.5)
+MedalIndex = 1
+
+[node name="RiftGatePlaza" parent="Gameplay" instance=ExtResource("16_rift")]
+position = Vector3(4.5, 0, -12.5)
+DestinationMarkerPath = NodePath("../RiftGateCourtyard/Arrival")
+
+[node name="RiftGateCourtyard" parent="Gameplay" instance=ExtResource("16_rift")]
+position = Vector3(40, 0, -40)
+DestinationMarkerPath = NodePath("../RiftGatePlaza/Arrival")
+
+[node name="StarMedal0" parent="Gameplay" instance=ExtResource("8_star")]
+position = Vector3(40, 1.5, -31)
+MedalIndex = 0
+
+[node name="ShellCourtyard" parent="Gameplay" instance=ExtResource("13_shell")]
+position = Vector3(40, 0, -35)
+PatrolDistance = 5.0
+
+[node name="DashBreakableEnd" parent="Gameplay" instance=ExtResource("11_dashbreak")]
+position = Vector3(3.4, 0, -68)
+
+[node name="StarMedal2" parent="Gameplay" instance=ExtResource("8_star")]
+position = Vector3(4.4, 1.5, -69.5)
+MedalIndex = 2
+
+[node name="EnemyPlaza" parent="Gameplay" instance=ExtResource("12_enemy")]
+position = Vector3(0, 0, -10)
+PatrolDistance = 4.2
+
+[node name="EnemyMid" parent="Gameplay" instance=ExtResource("12_enemy")]
+position = Vector3(0, 0, -36)
+PatrolDistance = 4.5
+
+[node name="Coin1" parent="Gameplay" instance=ExtResource("7_coin")]
+position = Vector3(0, 0.9, -2)
+
+[node name="Coin2" parent="Gameplay" instance=ExtResource("7_coin")]
+position = Vector3(0, 0.9, -15)
+
+[node name="Coin3" parent="Gameplay" instance=ExtResource("7_coin")]
+position = Vector3(36, 1.0, -35)
+
+[node name="Coin4" parent="Gameplay" instance=ExtResource("7_coin")]
+position = Vector3(44, 1.0, -35)
+
+[node name="Coin5" parent="Gameplay" instance=ExtResource("7_coin")]
+position = Vector3(0, 0.9, -41)
+
+[node name="Coin6" parent="Gameplay" instance=ExtResource("7_coin")]
+position = Vector3(0, 0.9, -65)
+
+[node name="Checkpoint3D" parent="Gameplay" instance=ExtResource("14_checkpoint")]
+position = Vector3(0, 0, -26.5)
+
+[node name="GoalFlag3D" parent="Gameplay" instance=ExtResource("15_goal")]
+position = Vector3(0, 0, -76)

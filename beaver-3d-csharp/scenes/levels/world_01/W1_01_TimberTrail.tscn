@@ -1,0 +1,207 @@
+[gd_scene load_steps=23 format=3]
+
+[ext_resource type="Script" path="res://src/Core/LevelController.cs" id="1_ctrl"]
+[ext_resource type="Resource" path="res://resources/levels/W1_01.tres" id="2_leveldef"]
+[ext_resource type="PackedScene" path="res://scenes/player/BeaverPlayer3D.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/Hud.tscn" id="4_hud"]
+[ext_resource type="PackedScene" path="res://scenes/level/QuestionBlock3D.tscn" id="5_qblock"]
+[ext_resource type="PackedScene" path="res://scenes/powerups/PowerUpPickup_IronBark.tscn" id="6_ironbark"]
+[ext_resource type="PackedScene" path="res://scenes/level/Coin3D.tscn" id="7_coin"]
+[ext_resource type="PackedScene" path="res://scenes/level/StarMedal3D.tscn" id="8_star"]
+[ext_resource type="PackedScene" path="res://scenes/level/BrickBlock3D.tscn" id="9_brick"]
+[ext_resource type="PackedScene" path="res://scenes/level/LogPlatform3D.tscn" id="10_log"]
+[ext_resource type="PackedScene" path="res://scenes/level/DashBreakable3D.tscn" id="11_dashbreak"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/EnemyPatrol3D.tscn" id="12_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/level/Checkpoint3D.tscn" id="13_checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/level/GoalFlag3D.tscn" id="14_goal"]
+[ext_resource type="PackedScene" path="res://scenes/level/ForestPine3D.tscn" id="15_pine"]
+[ext_resource type="Shader" path="res://assets/shaders/world_01_forest/grass_world.gdshader" id="16_grass"]
+[ext_resource type="Shader" path="res://assets/shaders/common/river_surface.gdshader" id="17_river"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat_forest"]
+sky_top_color = Color(0.18, 0.56, 0.94, 1)
+sky_horizon_color = Color(0.72, 0.89, 1, 1)
+ground_bottom_color = Color(0.16, 0.34, 0.16, 1)
+ground_horizon_color = Color(0.55, 0.78, 0.62, 1)
+
+[sub_resource type="Sky" id="Sky_forest"]
+sky_material = SubResource("SkyMat_forest")
+
+[sub_resource type="Environment" id="Env_forest"]
+background_mode = 2
+sky = SubResource("Sky_forest")
+ambient_light_source = 2
+ambient_light_color = Color(0.88, 0.94, 1, 1)
+ambient_light_energy = 0.7
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.74, 0.88, 0.96, 1)
+fog_density = 0.004
+
+[sub_resource type="ShaderMaterial" id="Mat_grass"]
+shader = ExtResource("16_grass")
+
+[sub_resource type="ShaderMaterial" id="Mat_river"]
+shader = ExtResource("17_river")
+
+[node name="W1_01_TimberTrail" type="Node3D"]
+
+[node name="LevelController" type="Node" parent="."]
+script = ExtResource("1_ctrl")
+FallbackLevel = ExtResource("2_leveldef")
+PlayerNode = NodePath("../BeaverPlayer3D")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_forest")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 14, 24, 12)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 1.35
+shadow_enabled = true
+
+[node name="BeaverPlayer3D" parent="." instance=ExtResource("3_player")]
+position = Vector3(0, 0.2, 2)
+
+[node name="Hud" parent="." instance=ExtResource("4_hud")]
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="GroundStart" type="CSGBox3D" parent="Geometry"]
+position = Vector3(0, -0.5, -9)
+use_collision = true
+size = Vector3(12, 1, 26)
+material = SubResource("Mat_grass")
+
+[node name="GroundMid" type="CSGBox3D" parent="Geometry"]
+position = Vector3(0, -0.5, -36)
+use_collision = true
+size = Vector3(12, 1, 20)
+material = SubResource("Mat_grass")
+
+[node name="SideGlade" type="CSGBox3D" parent="Geometry"]
+position = Vector3(10.5, 0.5, -36)
+use_collision = true
+size = Vector3(7, 1, 10)
+material = SubResource("Mat_grass")
+
+[node name="GroundEnd" type="CSGBox3D" parent="Geometry"]
+position = Vector3(0, -0.5, -66)
+use_collision = true
+size = Vector3(12, 1, 18)
+material = SubResource("Mat_grass")
+
+[node name="StepPlatform" type="CSGBox3D" parent="Geometry"]
+position = Vector3(-3.5, 0.6, -15)
+use_collision = true
+size = Vector3(3.2, 1.2, 3.2)
+material = SubResource("Mat_grass")
+
+[node name="ForestRiver" type="CSGBox3D" parent="Geometry"]
+position = Vector3(0, -2.0, -40)
+size = Vector3(110, 0.2, 110)
+material = SubResource("Mat_river")
+
+[node name="Scenery" type="Node3D" parent="."]
+
+[node name="Pine1" parent="Scenery" instance=ExtResource("15_pine")]
+position = Vector3(-5.2, 0, -2)
+
+[node name="Pine2" parent="Scenery" instance=ExtResource("15_pine")]
+position = Vector3(5.2, 0, -6)
+
+[node name="Pine3" parent="Scenery" instance=ExtResource("15_pine")]
+position = Vector3(-5.2, 0, -18)
+
+[node name="Pine4" parent="Scenery" instance=ExtResource("15_pine")]
+position = Vector3(13, 1.0, -39)
+
+[node name="Pine5" parent="Scenery" instance=ExtResource("15_pine")]
+position = Vector3(-5.2, 0, -63)
+
+[node name="Pine6" parent="Scenery" instance=ExtResource("15_pine")]
+position = Vector3(5.2, 0, -70)
+
+[node name="Gameplay" type="Node3D" parent="."]
+
+[node name="QuestionPowerUp" parent="Gameplay" instance=ExtResource("5_qblock")]
+position = Vector3(0, 2.8, -4)
+RewardScene = ExtResource("6_ironbark")
+
+[node name="QuestionCoins" parent="Gameplay" instance=ExtResource("5_qblock")]
+position = Vector3(-1.4, 2.8, -4)
+MaxUses = 3
+
+[node name="BrickA" parent="Gameplay" instance=ExtResource("9_brick")]
+position = Vector3(1.4, 2.8, -4)
+
+[node name="BrickB" parent="Gameplay" instance=ExtResource("9_brick")]
+position = Vector3(0, 2.8, -32)
+
+[node name="BrickC" parent="Gameplay" instance=ExtResource("9_brick")]
+position = Vector3(1.15, 2.8, -32)
+
+[node name="DashBreakable1" parent="Gameplay" instance=ExtResource("11_dashbreak")]
+position = Vector3(-3.5, 1.2, -14.2)
+
+[node name="StarMedal0" parent="Gameplay" instance=ExtResource("8_star")]
+position = Vector3(-3.5, 2.5, -16)
+MedalIndex = 0
+
+[node name="StarMedal1" parent="Gameplay" instance=ExtResource("8_star")]
+position = Vector3(11.5, 2.2, -36)
+MedalIndex = 1
+
+[node name="StarMedal2" parent="Gameplay" instance=ExtResource("8_star")]
+position = Vector3(0, 2.6, -51.5)
+MedalIndex = 2
+
+[node name="LogMoving" parent="Gameplay" instance=ExtResource("10_log")]
+position = Vector3(-2.5, 0, -51.5)
+Mode = 0
+MoveOffset = Vector3(5, 0, 0)
+MoveSpeed = 2.6
+
+[node name="LogFalling1" parent="Gameplay" instance=ExtResource("10_log")]
+position = Vector3(-1.6, 0, -24.2)
+Mode = 1
+
+[node name="LogFalling2" parent="Gameplay" instance=ExtResource("10_log")]
+position = Vector3(1.6, 0, -24.2)
+Mode = 1
+
+[node name="Enemy1" parent="Gameplay" instance=ExtResource("12_enemy")]
+position = Vector3(0, 0, -11)
+PatrolDistance = 4.5
+
+[node name="Enemy2" parent="Gameplay" instance=ExtResource("12_enemy")]
+position = Vector3(10.5, 1.0, -34)
+PatrolDistance = 3.2
+
+[node name="Enemy3" parent="Gameplay" instance=ExtResource("12_enemy")]
+position = Vector3(0, 0, -61)
+PatrolDistance = 4.5
+
+[node name="Coin1" parent="Gameplay" instance=ExtResource("7_coin")]
+position = Vector3(0, 0.9, -1.5)
+
+[node name="Coin2" parent="Gameplay" instance=ExtResource("7_coin")]
+position = Vector3(0, 0.9, -7)
+
+[node name="Coin3" parent="Gameplay" instance=ExtResource("7_coin")]
+position = Vector3(7.5, 1.8, -36)
+
+[node name="Coin4" parent="Gameplay" instance=ExtResource("7_coin")]
+position = Vector3(9.5, 1.8, -36)
+
+[node name="Coin5" parent="Gameplay" instance=ExtResource("7_coin")]
+position = Vector3(0, 0.9, -41)
+
+[node name="Coin6" parent="Gameplay" instance=ExtResource("7_coin")]
+position = Vector3(0, 0.9, -59)
+
+[node name="Checkpoint3D" parent="Gameplay" instance=ExtResource("13_checkpoint")]
+position = Vector3(0, 0, -28)
+
+[node name="GoalFlag3D" parent="Gameplay" instance=ExtResource("14_goal")]
+position = Vector3(0, 0, -71)

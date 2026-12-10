@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="PowerUpDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/Data/PowerUpDefinition.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+PowerUpId = "frost_tail"
+PowerType = 3
+DisplayName = "Cola Glacial"
+ShortLabel = "ESCARCHA"
+Description = "Pulsa C para congelar enemigos, daña jefes a distancia e impulsa tu salto."
+AccentColor = Color(0.35, 0.88, 1, 1)
+SpeedMultiplier = 1.08
+JumpMultiplier = 1.12
+FallGravityMultiplier = 0.92
+ImpulseBounceMultiplier = 1.05
+CanBreakHardBlocks = true
+CanBreakOnDash = true
+HasRangedAttack = true
+EnergyMax = 100
+EnergyRegenPerSecond = 18.0
+AttackCost = 20
+AttackCooldown = 0.3
+ProjectileScenePath = "res://scenes/powerups/FrostBolt3D.tscn"

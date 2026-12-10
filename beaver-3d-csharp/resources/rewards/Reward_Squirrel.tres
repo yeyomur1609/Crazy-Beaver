@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="RewardDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/Data/RewardDefinition.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+RewardId = "reward_squirrel"
+Title = "Personaje: Ardilla"
+Description = "Desbloquea a la Ardilla Voladora (salto alto y planeo suave)."
+Category = 1
+IconColor = Color(0.95, 0.62, 0.24, 1)
+RequiredStars = 4
+RequiredBossLevelId = ""
+CoinCost = 20
+GrantsCharacterId = "squirrel"
+GrantsExtraLives = 0

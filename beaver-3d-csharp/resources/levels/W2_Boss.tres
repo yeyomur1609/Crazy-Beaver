@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/Data/LevelDefinition.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+LevelId = "w2_boss"
+WorldIndex = 2
+LevelIndex = 3
+Title = "Torre del Centinela"
+Subtitle = "Jefe del Mundo 2"
+ScenePath = "res://scenes/levels/world_02/W2_Boss_NocturneSentinel.tscn"
+IsBossStage = true
+FallRespawnY = -12.0
+TimeLimitSeconds = 260
+StarMedalCount = 3
+UnlockRequirementLevelId = "w2_02"
+NextLevelId = "w3_01"
+HintText = "Ataca al Centinela con Filo Espiritual (C) o písalo al descender."

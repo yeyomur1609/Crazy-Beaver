@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/Data/LevelDefinition.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+LevelId = "w3_02"
+WorldIndex = 3
+LevelIndex = 2
+Title = "Abismo Polar"
+Subtitle = "Saltos de precisión bajo la aurora"
+ScenePath = "res://scenes/levels/world_03/W3_02_GlacierRift.tscn"
+IsBossStage = false
+FallRespawnY = -12.0
+TimeLimitSeconds = 320
+StarMedalCount = 3
+UnlockRequirementLevelId = "w3_01"
+NextLevelId = "w3_boss"
+HintText = "Combina Cola Glacial con el dash aéreo para alcanzar las cumbres."

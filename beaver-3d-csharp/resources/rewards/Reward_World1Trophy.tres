@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="RewardDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/Data/RewardDefinition.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+RewardId = "reward_w1_trophy"
+Title = "Trofeo del Valle"
+Description = "Derrotaste al Gólem de Presa y abriste la Ciudad Nocturna."
+Category = 0
+IconColor = Color(0.32, 0.84, 0.38, 1)
+RequiredStars = 0
+RequiredBossLevelId = "w1_boss"
+CoinCost = 0
+GrantsCharacterId = ""
+GrantsExtraLives = 2

@@ -1,0 +1,63 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/World/LogPlatform3D.cs" id="1_log"]
+[ext_resource type="Shader" path="res://assets/shaders/common/bark_grain.gdshader" id="2_bark"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_log"]
+size = Vector3(1.2, 0.6, 3)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_log"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 3.0
+
+[sub_resource type="ShaderMaterial" id="Material_log"]
+shader = ExtResource("2_bark")
+shader_parameter/bark_dark = Color(0.26, 0.14, 0.07, 1)
+shader_parameter/bark_light = Color(0.55, 0.33, 0.16, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape_rider"]
+size = Vector3(1.1, 0.3, 2.9)
+
+[node name="LogPlatform3D" type="AnimatableBody3D"]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_log")
+Mode = 0
+ResetOnPlayerRespawn = true
+MinLandingHeightOffset = 0.25
+MoveOffset = Vector3(6, 0, 0)
+MoveSpeed = 2.5
+EndpointPauseSeconds = 0.4
+LandingDipDepth = 0.1
+ShakeDuration = 0.55
+FallDistance = 8.0
+RespawnDelay = 3.0
+ImpulseBounceVelocity = 16.5
+ImpulseCooldown = 0.2
+RiderDetectorArea = NodePath("RiderDetectorArea")
+VisualNode = NodePath("Visual")
+FeedbackAudio = NodePath("FeedbackAudio")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape_log")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Visual"]
+rotation_degrees = Vector3(90, 0, 0)
+scale = Vector3(1.2, 1, 0.6)
+mesh = SubResource("CylinderMesh_log")
+material_override = SubResource("Material_log")
+
+[node name="RiderDetectorArea" type="Area3D" parent="."]
+collision_layer = 8
+collision_mask = 2
+monitoring = true
+monitorable = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RiderDetectorArea"]
+position = Vector3(0, 0.45, 0)
+shape = SubResource("BoxShape_rider")
+
+[node name="FeedbackAudio" type="AudioStreamPlayer3D" parent="."]

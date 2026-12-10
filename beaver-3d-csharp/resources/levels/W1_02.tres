@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/Data/LevelDefinition.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+LevelId = "w1_02"
+WorldIndex = 1
+LevelIndex = 2
+Title = "Río de Troncos"
+Subtitle = "Plataformas móviles, caídas y troncos impulsores"
+ScenePath = "res://scenes/levels/world_01/W1_02_RiverLogs.tscn"
+IsBossStage = false
+FallRespawnY = -12.0
+TimeLimitSeconds = 260
+StarMedalCount = 3
+UnlockRequirementLevelId = "w1_01"
+NextLevelId = "w1_boss"
+HintText = "Con Corteza Férrea saltas más alto en los troncos impulsores."

@@ -1,0 +1,14 @@
+# Godot
+.godot/
+.import/
+
+# .NET build output
+bin/
+obj/
+*.csproj.user
+.vs/
+
+# Godot exports
+export/
+*.pck
+*.zip

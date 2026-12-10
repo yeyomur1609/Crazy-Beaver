@@ -1,0 +1,74 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://src/World/DashBreakable3D.cs" id="1_breakable"]
+[ext_resource type="Shader" path="res://assets/shaders/common/bark_grain.gdshader" id="2_bark"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_breakable"]
+size = Vector3(1.2, 1, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape_dash_area"]
+size = Vector3(1.9, 1.7, 1.9)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_breakable"]
+top_radius = 0.48
+bottom_radius = 0.48
+height = 1.15
+radial_segments = 10
+
+[sub_resource type="ShaderMaterial" id="Material_breakable_bark"]
+shader = ExtResource("2_bark")
+shader_parameter/bark_dark = Color(0.28, 0.15, 0.08, 1)
+shader_parameter/bark_light = Color(0.56, 0.34, 0.17, 1)
+
+[sub_resource type="TorusMesh" id="TorusMesh_band"]
+inner_radius = 0.46
+outer_radius = 0.52
+ring_segments = 10
+
+[sub_resource type="StandardMaterial3D" id="Material_band"]
+albedo_color = Color(0.784314, 0.635294, 0.345098, 1)
+metallic = 0.25
+roughness = 0.55
+
+[node name="DashBreakable3D" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_breakable")
+DashArea = NodePath("DashArea")
+BodyCollision = NodePath("CollisionShape3D")
+VisualNode = NodePath("Visual")
+CoinReward = 3
+ScoreReward = 300
+CollapseDuration = 0.18
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.5, 0)
+shape = SubResource("BoxShape_breakable")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="LogMesh" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.5, 0)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("CylinderMesh_breakable")
+material_override = SubResource("Material_breakable_bark")
+
+[node name="BandLeft" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.5, -0.4)
+mesh = SubResource("TorusMesh_band")
+material_override = SubResource("Material_band")
+
+[node name="BandRight" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.5, 0.4)
+mesh = SubResource("TorusMesh_band")
+material_override = SubResource("Material_band")
+
+[node name="DashArea" type="Area3D" parent="."]
+position = Vector3(0, 0.85, 0)
+collision_layer = 8
+collision_mask = 2
+monitoring = true
+monitorable = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DashArea"]
+shape = SubResource("BoxShape_dash_area")

@@ -1,0 +1,176 @@
+[gd_scene load_steps=23 format=3]
+
+[ext_resource type="Script" path="res://src/Core/LevelController.cs" id="1_ctrl"]
+[ext_resource type="Resource" path="res://resources/levels/W3_Boss.tres" id="2_leveldef"]
+[ext_resource type="PackedScene" path="res://scenes/player/BeaverPlayer3D.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/Hud.tscn" id="4_hud"]
+[ext_resource type="Script" path="res://src/Bosses/BossArenaController.cs" id="5_arena"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/FrostRexBoss3D.tscn" id="6_boss"]
+[ext_resource type="PackedScene" path="res://scenes/level/GoalFlag3D.tscn" id="7_goal"]
+[ext_resource type="PackedScene" path="res://scenes/level/QuestionBlock3D.tscn" id="8_qblock"]
+[ext_resource type="PackedScene" path="res://scenes/powerups/PowerUpPickup_FrostTail.tscn" id="9_frost"]
+[ext_resource type="PackedScene" path="res://scenes/powerups/PowerUpPickup_IronBark.tscn" id="10_ironbark"]
+[ext_resource type="PackedScene" path="res://scenes/level/StarMedal3D.tscn" id="11_star"]
+[ext_resource type="PackedScene" path="res://scenes/level/Coin3D.tscn" id="12_coin"]
+[ext_resource type="PackedScene" path="res://scenes/level/FrostCrystal3D.tscn" id="13_crystal"]
+[ext_resource type="Shader" path="res://assets/shaders/world_03_frost/polar_sky.gdshader" id="14_polarsky"]
+[ext_resource type="Shader" path="res://assets/shaders/world_03_frost/frost_ice.gdshader" id="15_ice"]
+[ext_resource type="Shader" path="res://assets/shaders/common/worn_metal.gdshader" id="16_metal"]
+
+[sub_resource type="ShaderMaterial" id="SkyMat_polar"]
+shader = ExtResource("14_polarsky")
+
+[sub_resource type="Sky" id="Sky_polar"]
+sky_material = SubResource("SkyMat_polar")
+
+[sub_resource type="Environment" id="Env_boss3"]
+background_mode = 2
+sky = SubResource("Sky_polar")
+ambient_light_source = 2
+ambient_light_color = Color(0.76, 0.9, 1, 1)
+ambient_light_energy = 0.82
+tonemap_mode = 2
+
+[sub_resource type="ShaderMaterial" id="Mat_ice"]
+shader = ExtResource("15_ice")
+
+[sub_resource type="ShaderMaterial" id="Mat_metal"]
+shader = ExtResource("16_metal")
+
+[sub_resource type="BoxShape3D" id="BoxShape_entry"]
+size = Vector3(12, 4, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape_gate"]
+size = Vector3(8, 4, 0.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gate"]
+size = Vector3(8, 4, 0.8)
+
+[node name="W3_Boss_FrostRex" type="Node3D"]
+
+[node name="LevelController" type="Node" parent="."]
+script = ExtResource("1_ctrl")
+FallbackLevel = ExtResource("2_leveldef")
+PlayerNode = NodePath("../BeaverPlayer3D")
+BossArena = NodePath("../BossArena")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_boss3")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 12, 24, 12)
+light_color = Color(0.88, 0.96, 1, 1)
+light_energy = 1.38
+shadow_enabled = true
+
+[node name="BeaverPlayer3D" parent="." instance=ExtResource("3_player")]
+position = Vector3(0, 0.2, 2)
+
+[node name="Hud" parent="." instance=ExtResource("4_hud")]
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="ApproachBridge" type="CSGBox3D" parent="Geometry"]
+position = Vector3(0, -0.5, -6)
+use_collision = true
+size = Vector3(8, 1, 20)
+material = SubResource("Mat_ice")
+
+[node name="PolarRink" type="CSGBox3D" parent="Geometry"]
+position = Vector3(0, -0.5, -29)
+use_collision = true
+size = Vector3(26, 1, 26)
+material = SubResource("Mat_ice")
+
+[node name="IcePillarW" type="CSGBox3D" parent="Geometry"]
+position = Vector3(-9.5, 0.8, -38)
+use_collision = true
+size = Vector3(3.6, 1.6, 3.6)
+material = SubResource("Mat_ice")
+
+[node name="IcePillarE" type="CSGBox3D" parent="Geometry"]
+position = Vector3(9.5, 0.8, -38)
+use_collision = true
+size = Vector3(3.6, 1.6, 3.6)
+material = SubResource("Mat_ice")
+
+[node name="Scenery" type="Node3D" parent="."]
+
+[node name="CrystalNW" parent="Scenery" instance=ExtResource("13_crystal")]
+position = Vector3(-13, 0, -41)
+
+[node name="CrystalNE" parent="Scenery" instance=ExtResource("13_crystal")]
+position = Vector3(13, 0, -41)
+
+[node name="CrystalSW" parent="Scenery" instance=ExtResource("13_crystal")]
+position = Vector3(-13, 0, -18)
+
+[node name="CrystalSE" parent="Scenery" instance=ExtResource("13_crystal")]
+position = Vector3(13, 0, -18)
+
+[node name="ApproachObjects" type="Node3D" parent="."]
+
+[node name="QuestionFrostTail" parent="ApproachObjects" instance=ExtResource("8_qblock")]
+position = Vector3(-1.2, 2.8, -5)
+RewardScene = ExtResource("9_frost")
+
+[node name="QuestionIronReserve" parent="ApproachObjects" instance=ExtResource("8_qblock")]
+position = Vector3(1.2, 2.8, -5)
+RewardScene = ExtResource("10_ironbark")
+
+[node name="Coin1" parent="ApproachObjects" instance=ExtResource("12_coin")]
+position = Vector3(-1.5, 0.9, -9)
+
+[node name="Coin2" parent="ApproachObjects" instance=ExtResource("12_coin")]
+position = Vector3(1.5, 0.9, -9)
+
+[node name="StarMedal0" parent="ApproachObjects" instance=ExtResource("11_star")]
+position = Vector3(0, 4.6, -5)
+MedalIndex = 0
+
+[node name="StarMedal1" parent="ApproachObjects" instance=ExtResource("11_star")]
+position = Vector3(-9.5, 2.5, -38)
+MedalIndex = 1
+
+[node name="StarMedal2" parent="ApproachObjects" instance=ExtResource("11_star")]
+position = Vector3(9.5, 2.5, -38)
+MedalIndex = 2
+
+[node name="BossArena" type="Node3D" parent="."]
+script = ExtResource("5_arena")
+Boss = NodePath("Boss")
+EntryTrigger = NodePath("EntryTrigger")
+ArenaGate = NodePath("ArenaGate")
+VictoryGoal = NodePath("VictoryGoal")
+CameraPivot = NodePath("CameraPivot")
+ArenaCameraDistance = 15.0
+
+[node name="Boss" parent="BossArena" instance=ExtResource("6_boss")]
+position = Vector3(0, 0, -33)
+
+[node name="EntryTrigger" type="Area3D" parent="BossArena"]
+position = Vector3(0, 1.5, -18)
+collision_layer = 8
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BossArena/EntryTrigger"]
+shape = SubResource("BoxShape_entry")
+
+[node name="ArenaGate" type="StaticBody3D" parent="BossArena"]
+position = Vector3(0, 1.5, -16)
+visible = false
+collision_layer = 0
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BossArena/ArenaGate"]
+shape = SubResource("BoxShape_gate")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="BossArena/ArenaGate"]
+mesh = SubResource("BoxMesh_gate")
+material_override = SubResource("Mat_metal")
+
+[node name="CameraPivot" type="Marker3D" parent="BossArena"]
+position = Vector3(0, 2.4, -29)
+
+[node name="VictoryGoal" parent="BossArena" instance=ExtResource("7_goal")]
+position = Vector3(0, 0, -39)

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CharacterDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/Data/CharacterDefinition.cs" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/player/rigs/BeaverRig.tscn" id="2_rig"]
+
+[resource]
+script = ExtResource("1_script")
+CharacterId = "beaver"
+DisplayName = "Castor"
+Description = "Protagonista clásico con movilidad equilibrada y cola firme."
+BonusLabel = "Equilibrado"
+AccentColor = Color(0.82, 0.52, 0.25, 1)
+VisualRigScene = ExtResource("2_rig")
+UnlockRewardId = ""
+ColliderRadius = 0.4
+ColliderHeight = 1.2
+CameraTargetOffset = Vector3(0, 1.35, 0)
+MoveSpeed = 7.5
+JumpVelocity = 11.5
+DashSpeed = 16.0
+FallGravityMultiplier = 1.35
+AirAcceleration = 22.0

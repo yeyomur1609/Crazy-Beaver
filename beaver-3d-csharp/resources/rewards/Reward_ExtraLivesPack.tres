@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="RewardDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/Data/RewardDefinition.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+RewardId = "reward_lives_pack"
+Title = "Paquete +5 Vidas"
+Description = "Canjea monedas acumuladas por +5 vidas adicionales."
+Category = 2
+IconColor = Color(0.38, 0.92, 0.45, 1)
+RequiredStars = 0
+RequiredBossLevelId = ""
+CoinCost = 15
+GrantsCharacterId = ""
+GrantsExtraLives = 5

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="LevelDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/Data/LevelDefinition.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+LevelId = "w2_02"
+WorldIndex = 2
+LevelIndex = 2
+Title = "Azoteas de la Grieta"
+Subtitle = "Caparazones y saltos sobre la ciudad"
+ScenePath = "res://scenes/levels/world_02/W2_02_RiftRooftops.tscn"
+IsBossStage = false
+FallRespawnY = -12.0
+TimeLimitSeconds = 300
+StarMedalCount = 3
+UnlockRequirementLevelId = "w2_01"
+NextLevelId = "w2_boss"
+HintText = "Patea caparazones aturdidos para abrir camino en las azoteas."

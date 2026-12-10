@@ -1,0 +1,33 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/PowerUps/PowerUpProjectile3D.cs" id="1_proj"]
+[ext_resource type="Shader" path="res://assets/shaders/common/spirit_energy.gdshader" id="2_energy"]
+
+[sub_resource type="SphereShape3D" id="SphereShape_frost"]
+radius = 0.32
+
+[sub_resource type="SphereMesh" id="SphereMesh_frost"]
+radius = 0.25
+height = 0.5
+
+[sub_resource type="ShaderMaterial" id="Mat_frost"]
+shader = ExtResource("2_energy")
+shader_parameter/energy_color = Color(0.32, 0.9, 1, 1)
+shader_parameter/pulse_speed = 4.2
+shader_parameter/opacity = 0.9
+
+[node name="FrostBolt3D" type="Area3D"]
+collision_layer = 8
+collision_mask = 5
+monitoring = true
+monitorable = true
+script = ExtResource("1_proj")
+ElementType = 3
+FreezeDuration = 3.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape_frost")
+
+[node name="Core" type="MeshInstance3D" parent="."]
+mesh = SubResource("SphereMesh_frost")
+material_override = SubResource("Mat_frost")

@@ -1,0 +1,46 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/world_02_nocturne/urban_stone.gdshader" id="1_stone"]
+[ext_resource type="Shader" path="res://assets/shaders/common/worn_metal.gdshader" id="2_metal"]
+[ext_resource type="Shader" path="res://assets/shaders/world_02_nocturne/lunar_glow.gdshader" id="3_glow"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_tower"]
+size = Vector3(2.4, 12.0, 2.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wing"]
+size = Vector3(1.7, 7.0, 2.0)
+
+[sub_resource type="SphereMesh" id="SphereMesh_lantern"]
+radius = 0.65
+height = 1.3
+
+[sub_resource type="ShaderMaterial" id="Material_stone"]
+shader = ExtResource("1_stone")
+
+[sub_resource type="ShaderMaterial" id="Material_metal"]
+shader = ExtResource("2_metal")
+
+[sub_resource type="ShaderMaterial" id="Material_glow"]
+shader = ExtResource("3_glow")
+
+[node name="NocturneSpire3D" type="Node3D"]
+
+[node name="Tower" type="MeshInstance3D" parent="."]
+position = Vector3(0, 6, 0)
+mesh = SubResource("BoxMesh_tower")
+material_override = SubResource("Material_stone")
+
+[node name="LeftWing" type="MeshInstance3D" parent="."]
+position = Vector3(-1.7, 3.5, 0)
+mesh = SubResource("BoxMesh_wing")
+material_override = SubResource("Material_metal")
+
+[node name="RightWing" type="MeshInstance3D" parent="."]
+position = Vector3(1.7, 3.5, 0)
+mesh = SubResource("BoxMesh_wing")
+material_override = SubResource("Material_metal")
+
+[node name="RooftopLantern" type="MeshInstance3D" parent="."]
+position = Vector3(0, 12.7, 0)
+mesh = SubResource("SphereMesh_lantern")
+material_override = SubResource("Material_glow")

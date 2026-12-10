@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="RewardDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/Data/RewardDefinition.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+RewardId = "reward_star_master"
+Title = "Medalla Estelar"
+Description = "Reúne 9 Estrellas Castor para recibir +3 vidas extra."
+Category = 2
+IconColor = Color(1, 0.88, 0.3, 1)
+RequiredStars = 9
+RequiredBossLevelId = ""
+CoinCost = 0
+GrantsCharacterId = ""
+GrantsExtraLives = 3

@@ -1,0 +1,25 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/world_03_frost/frost_ice.gdshader" id="1_ice"]
+
+[sub_resource type="PrismMesh" id="PrismMesh_crystal"]
+size = Vector3(1.6, 4.2, 1.6)
+
+[sub_resource type="ShaderMaterial" id="Mat_crystal"]
+shader = ExtResource("1_ice")
+
+[sub_resource type="PrismMesh" id="PrismMesh_side"]
+size = Vector3(1.0, 2.4, 1.0)
+
+[node name="FrostCrystal3D" type="Node3D"]
+
+[node name="MainSpire" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.1, 0)
+mesh = SubResource("PrismMesh_crystal")
+material_override = SubResource("Mat_crystal")
+
+[node name="SideSpire" type="MeshInstance3D" parent="."]
+position = Vector3(0.9, 1.1, 0.3)
+rotation_degrees = Vector3(0, 25, -18)
+mesh = SubResource("PrismMesh_side")
+material_override = SubResource("Mat_crystal")

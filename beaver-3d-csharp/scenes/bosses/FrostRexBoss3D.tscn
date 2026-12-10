@@ -1,0 +1,118 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://src/Bosses/FrostRexBoss3D.cs" id="1_frostrex"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape_body"]
+height = 2.0
+radius = 1.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_shell"]
+size = Vector3(1.65, 1.45, 1.5)
+
+[sub_resource type="StandardMaterial3D" id="Mat_ice"]
+albedo_color = Color(0.45, 0.78, 0.98, 1)
+metallic = 0.25
+roughness = 0.22
+
+[sub_resource type="PrismMesh" id="PrismMesh_horn"]
+size = Vector3(0.42, 0.75, 0.42)
+
+[sub_resource type="StandardMaterial3D" id="Mat_glacier"]
+albedo_color = Color(0.84, 0.94, 1, 1)
+roughness = 0.18
+
+[sub_resource type="BoxMesh" id="BoxMesh_eyes"]
+size = Vector3(0.85, 0.22, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="Mat_eyes"]
+albedo_color = Color(1, 0.78, 0.2, 1)
+emission_enabled = true
+emission = Color(1, 0.68, 0.1, 1)
+emission_energy_multiplier = 2.2
+
+[sub_resource type="SphereMesh" id="SphereMesh_beacon"]
+radius = 0.38
+height = 0.76
+
+[sub_resource type="StandardMaterial3D" id="Mat_beacon"]
+albedo_color = Color(1, 0.85, 0.25, 1)
+emission_enabled = true
+emission = Color(1, 0.75, 0.1, 1)
+emission_energy_multiplier = 3.5
+
+[sub_resource type="BoxShape3D" id="BoxShape_stomp"]
+size = Vector3(1.6, 0.4, 1.55)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape_damage"]
+height = 1.55
+radius = 1.18
+
+[node name="FrostRexBoss3D" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_frostrex")
+SlideSpeed = 9.5
+VulnerableDuration = 2.6
+BossName = "Guardian Glacial"
+MaxHp = 5
+Phase2HpThreshold = 2
+DefeatScore = 5000
+AllowProjectileDamage = true
+StompBounceVelocity = 14.5
+StompHeightThreshold = 1.15
+HurtInvulnSeconds = 0.8
+StompArea = NodePath("StompArea")
+DamageArea = NodePath("DamageArea")
+VisualNode = NodePath("Visual")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.0, 0)
+shape = SubResource("CylinderShape_body")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="IceBody" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.92, 0)
+mesh = SubResource("BoxMesh_shell")
+material_override = SubResource("Mat_ice")
+
+[node name="LeftHorn" type="MeshInstance3D" parent="Visual"]
+position = Vector3(-0.52, 1.86, -0.2)
+mesh = SubResource("PrismMesh_horn")
+material_override = SubResource("Mat_glacier")
+
+[node name="RightHorn" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0.52, 1.86, -0.2)
+mesh = SubResource("PrismMesh_horn")
+material_override = SubResource("Mat_glacier")
+
+[node name="Eyes" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 1.26, -0.76)
+mesh = SubResource("BoxMesh_eyes")
+material_override = SubResource("Mat_eyes")
+
+[node name="WeakpointBeacon" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 2.08, 0)
+visible = false
+mesh = SubResource("SphereMesh_beacon")
+material_override = SubResource("Mat_beacon")
+
+[node name="StompArea" type="Area3D" parent="."]
+position = Vector3(0, 1.94, 0)
+collision_layer = 8
+collision_mask = 2
+monitoring = true
+monitorable = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StompArea"]
+shape = SubResource("BoxShape_stomp")
+
+[node name="DamageArea" type="Area3D" parent="."]
+collision_layer = 8
+collision_mask = 2
+monitoring = true
+monitorable = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DamageArea"]
+position = Vector3(0, 0.8, 0)
+shape = SubResource("CylinderShape_damage")

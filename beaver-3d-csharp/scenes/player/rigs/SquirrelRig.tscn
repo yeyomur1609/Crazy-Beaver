@@ -1,0 +1,64 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://src/Player/CharacterRig3D.cs" id="1_rig"]
+[ext_resource type="Shader" path="res://assets/shaders/common/spirit_energy.gdshader" id="2_aura"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
+radius = 0.32
+height = 1.02
+
+[sub_resource type="BoxMesh" id="BoxMesh_snout"]
+size = Vector3(0.24, 0.14, 0.2)
+
+[sub_resource type="SphereMesh" id="SphereMesh_tail"]
+radius = 0.26
+height = 0.65
+
+[sub_resource type="StandardMaterial3D" id="Mat_squirrel"]
+albedo_color = Color(0.84, 0.46, 0.16, 1)
+roughness = 0.68
+
+[sub_resource type="StandardMaterial3D" id="Mat_cream"]
+albedo_color = Color(0.96, 0.86, 0.7, 1)
+roughness = 0.7
+
+[sub_resource type="SphereMesh" id="SphereMesh_aura"]
+radius = 0.66
+height = 1.48
+
+[sub_resource type="ShaderMaterial" id="Mat_aura"]
+shader = ExtResource("2_aura")
+shader_parameter/opacity = 0.3
+
+[node name="SquirrelRig" type="Node3D"]
+script = ExtResource("1_rig")
+MuzzleSocket = NodePath("MuzzleSocket")
+AuraMesh = NodePath("SpiritAura")
+BodyPivot = NodePath("BodyPivot")
+
+[node name="BodyPivot" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="BodyPivot"]
+position = Vector3(0, 0.54, 0)
+mesh = SubResource("CapsuleMesh_body")
+material_override = SubResource("Mat_squirrel")
+
+[node name="Snout" type="MeshInstance3D" parent="BodyPivot"]
+position = Vector3(0, 0.78, -0.3)
+mesh = SubResource("BoxMesh_snout")
+material_override = SubResource("Mat_cream")
+
+[node name="Tail" type="MeshInstance3D" parent="BodyPivot"]
+position = Vector3(0, 0.68, 0.38)
+rotation_degrees = Vector3(24, 0, 0)
+mesh = SubResource("SphereMesh_tail")
+material_override = SubResource("Mat_squirrel")
+
+[node name="MuzzleSocket" type="Marker3D" parent="."]
+position = Vector3(0, 0.7, -0.62)
+
+[node name="SpiritAura" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.55, 0)
+visible = false
+mesh = SubResource("SphereMesh_aura")
+material_override = SubResource("Mat_aura")

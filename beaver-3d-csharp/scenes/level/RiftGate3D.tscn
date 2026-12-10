@@ -1,0 +1,73 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://src/World/RiftGate3D.cs" id="1_gate"]
+[ext_resource type="Shader" path="res://assets/shaders/common/spirit_energy.gdshader" id="2_energy"]
+[ext_resource type="Shader" path="res://assets/shaders/common/worn_metal.gdshader" id="3_metal"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape_gate"]
+radius = 1.35
+height = 2.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_pillar"]
+size = Vector3(0.26, 2.8, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_arch"]
+size = Vector3(2.8, 0.28, 0.34)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_portal"]
+size = Vector2(1.55, 2.18)
+
+[sub_resource type="ShaderMaterial" id="Material_energy"]
+shader = ExtResource("2_energy")
+shader_parameter/energy_color = Color(0.48, 0.25, 1, 1)
+shader_parameter/opacity = 0.64
+
+[sub_resource type="ShaderMaterial" id="Material_metal"]
+shader = ExtResource("3_metal")
+
+[node name="RiftGate3D" type="Area3D"]
+collision_layer = 8
+collision_mask = 2
+monitoring = true
+monitorable = true
+script = ExtResource("1_gate")
+DestinationMarkerPath = NodePath("../RiftGate3DReturn/Arrival")
+PromptLabel = NodePath("PromptLabel")
+FadeDuration = 0.22
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("CylinderShape_gate")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="LeftPillar" type="MeshInstance3D" parent="Visual"]
+position = Vector3(-1.0, 1.35, 0)
+mesh = SubResource("BoxMesh_pillar")
+material_override = SubResource("Material_metal")
+
+[node name="RightPillar" type="MeshInstance3D" parent="Visual"]
+position = Vector3(1.0, 1.35, 0)
+mesh = SubResource("BoxMesh_pillar")
+material_override = SubResource("Material_metal")
+
+[node name="Arch" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 2.72, 0)
+mesh = SubResource("BoxMesh_arch")
+material_override = SubResource("Material_metal")
+
+[node name="PortalGlow" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 1.25, -0.04)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("PlaneMesh_portal")
+material_override = SubResource("Material_energy")
+
+[node name="PromptLabel" type="Label3D" parent="."]
+position = Vector3(0, 3.2, 0)
+billboard = 1
+text = "E - ATRAVESAR"
+font_size = 32
+pixel_size = 0.01
+modulate = Color(1, 0.74, 0.49, 1)
+
+[node name="Arrival" type="Marker3D" parent="."]
+position = Vector3(0, 0, 1.8)

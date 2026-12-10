@@ -1,0 +1,82 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://src/Enemies/ShellEnemy3D.cs" id="1_shell"]
+[ext_resource type="Shader" path="res://assets/shaders/common/worn_metal.gdshader" id="2_metal"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_shell"]
+radius = 0.48
+height = 0.96
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_shell"]
+radius = 0.46
+height = 0.92
+
+[sub_resource type="SphereMesh" id="SphereMesh_shell_plate"]
+radius = 0.45
+height = 0.34
+
+[sub_resource type="ShaderMaterial" id="Material_shell"]
+shader = ExtResource("2_metal")
+shader_parameter/metal_dark = Color(0.14, 0.38, 0.18, 1)
+shader_parameter/metal_warm = Color(0.84, 0.72, 0.24, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_visor"]
+size = Vector3(0.32, 0.12, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape_stomp"]
+size = Vector3(0.85, 0.2, 0.85)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape_damage"]
+radius = 0.58
+height = 0.76
+
+[node name="ShellEnemy3D" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_shell")
+PatrolDistance = 4.0
+StompArea = NodePath("StompArea")
+DamageArea = NodePath("DamageArea")
+VisualNode = NodePath("Visual")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.48, 0)
+shape = SubResource("CapsuleShape_shell")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.46, 0)
+mesh = SubResource("CapsuleMesh_shell")
+material_override = SubResource("Material_shell")
+
+[node name="ArmoredPlate" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.65, 0)
+mesh = SubResource("SphereMesh_shell_plate")
+material_override = SubResource("Material_shell")
+scale = Vector3(1, 0.65, 1)
+
+[node name="Visor" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.5, -0.45)
+mesh = SubResource("BoxMesh_visor")
+material_override = SubResource("Material_shell")
+
+[node name="StompArea" type="Area3D" parent="."]
+position = Vector3(0, 0.96, 0)
+collision_layer = 8
+collision_mask = 2
+monitoring = true
+monitorable = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StompArea"]
+shape = SubResource("BoxShape_stomp")
+
+[node name="DamageArea" type="Area3D" parent="."]
+collision_layer = 8
+collision_mask = 2
+monitoring = true
+monitorable = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DamageArea"]
+position = Vector3(0, 0.38, 0)
+shape = SubResource("CylinderShape_damage")

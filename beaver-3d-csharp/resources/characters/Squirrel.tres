@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CharacterDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/Data/CharacterDefinition.cs" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/player/rigs/SquirrelRig.tscn" id="2_rig"]
+
+[resource]
+script = ExtResource("1_script")
+CharacterId = "squirrel"
+DisplayName = "Ardilla"
+Description = "Acróbata aérea de salto alto y descenso suave."
+BonusLabel = "Salto alto / Planeo suave"
+AccentColor = Color(0.95, 0.62, 0.24, 1)
+VisualRigScene = ExtResource("2_rig")
+UnlockRewardId = "reward_squirrel"
+ColliderRadius = 0.36
+ColliderHeight = 1.1
+CameraTargetOffset = Vector3(0, 1.25, 0)
+MoveSpeed = 7.8
+JumpVelocity = 12.6
+DashSpeed = 16.5
+FallGravityMultiplier = 0.88
+AirAcceleration = 28.0

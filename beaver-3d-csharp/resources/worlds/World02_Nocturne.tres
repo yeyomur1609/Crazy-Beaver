@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WorldDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/Data/WorldDefinition.cs" id="1_script"]
+[ext_resource type="Resource" path="res://resources/powerups/SpiritEdge.tres" id="2_power"]
+[ext_resource type="Resource" path="res://resources/levels/W2_01.tres" id="3_l1"]
+[ext_resource type="Resource" path="res://resources/levels/W2_02.tres" id="4_l2"]
+[ext_resource type="Resource" path="res://resources/levels/W2_Boss.tres" id="5_boss"]
+
+[resource]
+script = ExtResource("1_script")
+WorldId = "world_02"
+WorldIndex = 2
+Title = "Ciudad Nocturna"
+Subtitle = "Torres lunares, portales y energía espiritual"
+ThemeColor = Color(0.55, 0.32, 0.85, 1)
+WorldPowerUp = ExtResource("2_power")
+Levels = [ExtResource("3_l1"), ExtResource("4_l2"), ExtResource("5_boss")]
+UnlockRequirementWorldId = "world_01"
+BossRewardId = "reward_w2_trophy"

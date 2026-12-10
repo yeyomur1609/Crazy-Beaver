@@ -1,0 +1,112 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://src/Bosses/NocturneSentinelBoss3D.cs" id="1_sentinel"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_body"]
+radius = 0.85
+height = 1.85
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_core"]
+top_radius = 0.55
+bottom_radius = 0.82
+height = 1.55
+
+[sub_resource type="StandardMaterial3D" id="Mat_obsidian"]
+albedo_color = Color(0.14, 0.16, 0.24, 1)
+metallic = 0.55
+roughness = 0.35
+
+[sub_resource type="TorusMesh" id="TorusMesh_halo"]
+inner_radius = 0.78
+outer_radius = 1.02
+
+[sub_resource type="StandardMaterial3D" id="Mat_spirit"]
+albedo_color = Color(0.28, 0.9, 1, 1)
+emission_enabled = true
+emission = Color(0.18, 0.82, 1, 1)
+emission_energy_multiplier = 2.1
+
+[sub_resource type="BoxMesh" id="BoxMesh_visor"]
+size = Vector3(0.85, 0.24, 0.22)
+
+[sub_resource type="SphereMesh" id="SphereMesh_beacon"]
+radius = 0.35
+height = 0.7
+
+[sub_resource type="StandardMaterial3D" id="Mat_beacon"]
+albedo_color = Color(1, 0.4, 0.92, 1)
+emission_enabled = true
+emission = Color(1, 0.25, 0.88, 1)
+emission_energy_multiplier = 3.4
+
+[sub_resource type="BoxShape3D" id="BoxShape_stomp"]
+size = Vector3(1.45, 0.4, 1.45)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape_damage"]
+height = 1.45
+radius = 1.05
+
+[node name="NocturneSentinelBoss3D" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_sentinel")
+OrbitSpeed = 6.0
+VulnerableDuration = 2.8
+BossName = "Centinela de la Grieta"
+MaxHp = 4
+Phase2HpThreshold = 2
+DefeatScore = 3500
+AllowProjectileDamage = true
+StompBounceVelocity = 14.0
+StompHeightThreshold = 1.05
+HurtInvulnSeconds = 0.8
+StompArea = NodePath("StompArea")
+DamageArea = NodePath("DamageArea")
+VisualNode = NodePath("Visual")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.92, 0)
+shape = SubResource("CapsuleShape_body")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="CoreBody" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.9, 0)
+mesh = SubResource("CylinderMesh_core")
+material_override = SubResource("Mat_obsidian")
+
+[node name="SpiritRing" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 1.02, 0)
+mesh = SubResource("TorusMesh_halo")
+material_override = SubResource("Mat_spirit")
+
+[node name="Visor" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 1.24, -0.62)
+mesh = SubResource("BoxMesh_visor")
+material_override = SubResource("Mat_spirit")
+
+[node name="WeakpointBeacon" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 1.98, 0)
+visible = false
+mesh = SubResource("SphereMesh_beacon")
+material_override = SubResource("Mat_beacon")
+
+[node name="StompArea" type="Area3D" parent="."]
+position = Vector3(0, 1.84, 0)
+collision_layer = 8
+collision_mask = 2
+monitoring = true
+monitorable = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StompArea"]
+shape = SubResource("BoxShape_stomp")
+
+[node name="DamageArea" type="Area3D" parent="."]
+collision_layer = 8
+collision_mask = 2
+monitoring = true
+monitorable = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DamageArea"]
+position = Vector3(0, 0.78, 0)
+shape = SubResource("CylinderShape_damage")
